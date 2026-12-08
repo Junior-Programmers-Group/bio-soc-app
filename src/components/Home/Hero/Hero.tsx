@@ -4,6 +4,7 @@ import type { Plant } from "../../../types/plant";
 import SearchDropdown from "./SearchDropdown";
 import { searchPlaceholder } from "../../../pages/DiscoverPlants/discoverLogic";
 import { useMediaQuery } from "../../../hooks/useMediaQuery";
+import { startsAWord } from "../../../lib/search";
 import styles from "./Hero.module.css";
 
 export type SearchType = "all" | "name" | "scientific";
@@ -84,12 +85,7 @@ const Hero = () => {
           searchFields = [plant.scientificName || ""];
         }
 
-        // The search starts a word of a name: "pine" finds "Fern Pine",
-        // and "fern pi" finds it too
-        return searchFields.some((field) => {
-          const fieldLower = field.toLowerCase();
-          return fieldLower.startsWith(searchLower) || fieldLower.includes(" " + searchLower);
-        });
+        return startsAWord(searchFields, searchLower);
       });
       
       

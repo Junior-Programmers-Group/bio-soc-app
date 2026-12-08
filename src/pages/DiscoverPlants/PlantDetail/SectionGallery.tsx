@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { SectionPhoto } from "../../../types/records";
 import PhotoViewer from "./PhotoViewer";
-import useRetryingSrc from "./useRetryingSrc";
+import useRetryingSrc from "../../../hooks/useRetryingSrc";
 import styles from "./SectionGallery.module.css";
 
 /** One photo in the row layout: its share of the row follows its own shape. */

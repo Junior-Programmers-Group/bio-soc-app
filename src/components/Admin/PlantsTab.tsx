@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Plant } from "../../types/plant";
 import { statusOf, STATUS_OPTIONS, type StatusKey } from "../../lib/status";
+import { startsAWord } from "../../lib/search";
 import { formatMonthDay } from "../../lib/format";
 import PlantPhoto from "../Flora/PlantPhoto";
 import StatusSelect from "../Flora/StatusSelect";
@@ -29,11 +30,7 @@ export default function PlantsTab({ plants, isMobile, initialStatus, onQr, onEdi
 
   const q = query.trim().toLowerCase();
   const searched = plants.filter(
-    (p) =>
-      !q ||
-      p.commonName.toLowerCase().includes(q) ||
-      p.scientificName.toLowerCase().includes(q) ||
-      (p.code ?? "").toLowerCase().includes(q)
+    (p) => !q || startsAWord([p.commonName, p.scientificName, p.code], q)
   );
   const countOf = (key: Filter) =>
     key === "All" ? searched.length : searched.filter((p) => statusOf(p.conservationStatus).key === key).length;

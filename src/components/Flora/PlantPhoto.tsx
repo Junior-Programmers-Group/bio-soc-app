@@ -1,4 +1,4 @@
-import { useState } from "react";
+import useRetryingSrc from "../../hooks/useRetryingSrc";
 import styles from "./PlantPhoto.module.css";
 
 interface Props {
@@ -17,18 +17,17 @@ interface Props {
  * none or the photo fails to load.
  */
 export default function PlantPhoto({ src, alt, stripe = 10, label = false, labelSize = 11 }: Props) {
-  // remember which address failed, so a new photo gets a fresh chance to load
-  const [failedSrc, setFailedSrc] = useState<string | undefined>();
+  const photo = useRetryingSrc(src ?? "");
 
-  if (src && src !== failedSrc) {
+  if (src && !photo.failed) {
     return (
       <img
-        src={src}
+        src={photo.src}
         alt={alt}
         className={styles.img}
         loading="lazy"
         decoding="async"
-        onError={() => setFailedSrc(src)}
+        onError={photo.retry}
       />
     );
   }

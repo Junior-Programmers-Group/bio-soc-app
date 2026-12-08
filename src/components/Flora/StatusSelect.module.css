@@ -34,7 +34,9 @@
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
-  right: 0;
+  /* as wide as the button, wider if a name needs it */
+  min-width: 100%;
+  width: max-content;
   z-index: 30;
   max-height: 360px;
   overflow-y: auto;
@@ -76,6 +78,14 @@
 .label {
   flex: 1;
   min-width: 0;
+}
+
+.option .label {
+  white-space: nowrap;
+}
+
+.option .count {
+  margin-left: 8px;
 }
 
 .count {

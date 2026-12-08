@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import type { Plant } from "../../../types/plant";
 import { statusOf } from "../../../lib/status";
 import PlantPhoto from "../../Flora/PlantPhoto";
+import { wordStart } from "../../../lib/search";
 import styles from "./SearchDropdown.module.css";
 
 interface Props {
@@ -25,20 +26,6 @@ const HIDDEN_RANKS: Array<{ key: "genus" | "order" | "klass" | "phylum" | "kingd
   { key: "kingdom", label: "Kingdom" },
   { key: "domain", label: "Domain" },
 ];
-
-/** Index where `query` starts a word in `text`, or -1. "pine" starts a word in "Fern Pine". */
-const wordStart = (text: string, query: string): number => {
-  const lower = text.toLowerCase();
-  const q = query.trim().toLowerCase();
-  if (!q) return -1;
-  let from = 0;
-  for (;;) {
-    const at = lower.indexOf(q, from);
-    if (at === -1) return -1;
-    if (at === 0 || /[\s/(-]/.test(lower[at - 1])) return at;
-    from = at + 1;
-  }
-};
 
 /** The text with the part that matches the search highlighted. */
 function Highlight({ text, query }: { text: string; query: string }) {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { SectionPhoto } from "../../../types/records";
-import useRetryingSrc from "./useRetryingSrc";
+import useRetryingSrc from "../../../hooks/useRetryingSrc";
 import styles from "./PhotoViewer.module.css";
 
 const MAX_ZOOM = 4;

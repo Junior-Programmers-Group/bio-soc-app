@@ -59,6 +59,12 @@ describe("matchesQuery", () => {
     expect(matchesQuery(narra, "mahogany", "all")).toBe(false);
   });
 
+  it("matches the start of a word, not letters inside one", () => {
+    expect(matchesQuery(narra, "ind", "all")).toBe(true);
+    expect(matchesQuery(narra, "arra", "all")).toBe(false);
+    expect(matchesQuery(narra, "carpus", "sci")).toBe(false);
+  });
+
   it("limits the fields in the other modes", () => {
     expect(matchesQuery(narra, "pterocarpus", "name")).toBe(false);
     expect(matchesQuery(narra, "rosewood", "name")).toBe(true);

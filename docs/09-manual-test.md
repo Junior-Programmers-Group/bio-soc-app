@@ -15,7 +15,7 @@ Test accounts needed: one **admin** and one **non-admin** account. Use a throwaw
 | 1.3 | Open the browser console (F12). | No red errors. | |
 | 1.4 | Type the first letters of a plant name in the home search. | A drop-down with matching plants and thumbnails; clicking one opens its page. | |
 | 1.5 | Open **Discover**. | All plants appear with photos; the count matches the home page. | |
-| 1.6 | Search with **All fields**, **Common** and **Scientific**. | Results narrow correctly; clearing the box restores all. | |
+| 1.6 | Search with **All fields**, **Common** and **Scientific**. | Results narrow to names with a word **starting** with what you typed ("pine" finds Fern Pine; "ine" finds nothing); clearing the box restores all. | |
 | 1.7 | Open **Filters**, pick a family or genus, then a category from the **Conservation status** dropdown. | Only matching plants remain, with a chip for each filter. Removing the chips restores them. | |
 | 1.8 | Switch A–Z / Z–A, then grid / list. | Order flips; the layout changes. | |
 | 1.9 | Open a plant. Use each **On this page** item and scroll to **Classification**. | Overview, Morphology, Ecology, Distribution and Uses each show text (or "No ... information available"). Classification lists kingdom to species. | |

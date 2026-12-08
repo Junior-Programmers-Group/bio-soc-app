@@ -1,4 +1,5 @@
 import type { Plant } from "../../types/plant";
+import { startsAWord } from "../../lib/search";
 import { statusOf, STATUS_OPTIONS, type StatusKey } from "../../lib/status";
 
 export type SearchMode = "all" | "name" | "sci";
@@ -32,7 +33,7 @@ export const matchesQuery = (plant: Plant, query: string, mode: SearchMode): boo
       : mode === "sci"
         ? [plant.scientificName]
         : [plant.commonName, plant.scientificName, plant.family ?? "", plant.genus ?? "", ...aliases];
-  return fields.some((field) => (field ?? "").toLowerCase().includes(q));
+  return startsAWord(fields, q);
 };
 
 /** Does the plant match every chosen rank among the first `upto` ranks? */
