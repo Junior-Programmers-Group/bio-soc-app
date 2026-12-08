@@ -17,6 +17,7 @@ export default function AdminLogin() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,48 +41,74 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className={styles.loginContainer}>
-      <div className={styles.loginBox}>
-        <div className={styles.logo}>
-          <img src="/logo-biosoc.png" alt="BioSoc Logo" />
+    <div className={styles.page}>
+      <aside className={styles.hero}>
+        <a className={styles.back} href="/">
+          ← Back to site
+        </a>
+        <div>
+          <p className={styles.heroTitle}>NDDU Flora</p>
+          <p className={styles.heroText}>The campus plant repository of BioSoc.</p>
         </div>
+      </aside>
 
-        <h1 className={styles.title}>BioSoc Eco-Tagging</h1>
+      <main className={styles.panel}>
+        <div className={styles.content}>
+          <img className={styles.logo} src="/logo-biosoc.png" alt="BioSoc Logo" />
+          <h1 className={styles.title}>Welcome back</h1>
+          <p className={styles.subtitle}>Sign in to manage the plant records.</p>
 
-        {error && <div className={styles.error}>{error}</div>}
+          {error && (
+            <div className={styles.error} role="alert">
+              {error}
+            </div>
+          )}
 
-        <form onSubmit={handleLogin} className={styles.form}>
-          <div className={styles.formGroup}>
-            <label htmlFor="email">Email</label>
-            <input
-              id="email"
-              type="email"
-              placeholder="Enter your email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              disabled={loading}
-            />
-          </div>
+          <form onSubmit={handleLogin}>
+            <div className={styles.formGroup}>
+              <label htmlFor="email">Email</label>
+              <input
+                id="email"
+                type="email"
+                autoComplete="username"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                disabled={loading}
+              />
+            </div>
 
-          <div className={styles.formGroup}>
-            <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              disabled={loading}
-            />
-          </div>
+            <div className={styles.formGroup}>
+              <label htmlFor="password">Password</label>
+              <div className={styles.passwordRow}>
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  disabled={loading}
+                />
+                <button
+                  type="button"
+                  className={styles.toggle}
+                  aria-controls="password"
+                  aria-pressed={showPassword}
+                  aria-label="Show password"
+                  onClick={() => setShowPassword((shown) => !shown)}
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+            </div>
 
-          <button type="submit" className={styles.loginBtn} disabled={loading}>
-            {loading ? "Logging in..." : "Login"}
-          </button>
-        </form>
-      </div>
+            <button type="submit" className={styles.submit} disabled={loading}>
+              {loading ? "Signing in..." : "Sign in"}
+            </button>
+          </form>
+        </div>
+      </main>
     </div>
   );
 }
