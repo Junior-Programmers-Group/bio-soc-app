@@ -317,6 +317,7 @@ export default function AdminDashboard({ onLogout }: Props) {
               type="button"
               className={`${styles.navItem} ${tab === t.key ? styles.navOn : ""}`}
               onClick={() => openTab(t.key)}
+              aria-current={tab === t.key ? "page" : undefined}
             >
               <i className={`bi ${t.icon}`}></i>
               <span>{t.label}</span>
