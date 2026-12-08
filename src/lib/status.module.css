@@ -1,0 +1,61 @@
+/* Each class defines the badge colours that components read as var(--s-*). */
+
+.lc {
+  --s-bg: var(--lc-bg);
+  --s-fg: var(--lc-text);
+  --s-dot: var(--lc-dot);
+}
+
+.vu {
+  --s-bg: var(--vu-bg);
+  --s-fg: var(--vu-text);
+  --s-dot: var(--vu-dot);
+}
+
+.en {
+  --s-bg: var(--en-bg);
+  --s-fg: var(--en-text);
+  --s-dot: var(--en-dot);
+}
+
+.other {
+  --s-bg: var(--other-bg);
+  --s-fg: var(--other-text);
+  --s-dot: var(--other-dot);
+}
+
+.nt {
+  --s-bg: var(--nt-bg);
+  --s-fg: var(--nt-text);
+  --s-dot: var(--nt-dot);
+}
+
+.cr {
+  --s-bg: var(--cr-bg);
+  --s-fg: var(--cr-text);
+  --s-dot: var(--cr-dot);
+}
+
+.ew {
+  --s-bg: var(--ew-bg);
+  --s-fg: var(--ew-text);
+  --s-dot: var(--ew-dot);
+}
+
+.ex {
+  --s-bg: var(--ex-bg);
+  --s-fg: var(--ex-text);
+  --s-dot: var(--ex-dot);
+}
+
+.dd {
+  --s-bg: var(--dd-bg);
+  --s-fg: var(--dd-text);
+  --s-dot: var(--dd-dot);
+}
+
+.ne {
+  --s-bg: var(--other-bg);
+  --s-fg: var(--other-text);
+  --s-dot: var(--other-dot);
+}

@@ -1,0 +1,110 @@
+.panel {
+  flex-shrink: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--placeholder);
+}
+
+.head h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.head span {
+  font-size: 13px;
+  color: var(--subtle);
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  margin: 18px 20px 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--placeholder);
+}
+
+/* a small category still gets a visible sliver */
+.slice {
+  flex-basis: 0;
+  min-width: 6px;
+  background: var(--s-dot);
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 4px;
+  padding: 0 12px 14px;
+}
+
+.item {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.item:hover:enabled {
+  background: var(--s-bg);
+  color: var(--s-fg);
+}
+
+.item:disabled {
+  cursor: default;
+  color: var(--subtle);
+}
+
+.dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--s-dot);
+}
+
+.name {
+  flex: 1;
+}
+
+.count {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.item:disabled .count {
+  font-weight: 400;
+}
+
+@media (max-width: 768px) {
+  .head {
+    padding: 14px;
+  }
+
+  .bar {
+    margin: 14px 14px 8px;
+  }
+
+  .legend {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 6px 8px;
+  }
+
+  .item {
+    min-height: 44px;
+  }
+}

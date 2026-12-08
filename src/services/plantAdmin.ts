@@ -1,5 +1,11 @@
 import pb from "../back-end/db";
-import type { DetailsRecord, PlantDetailsInput, SpeciesRecord } from "../types/records";
+import {
+  SECTION_KEYS,
+  type DetailsRecord,
+  type PlantDetailsInput,
+  type SectionImages,
+  type SpeciesRecord,
+} from "../types/records";
 import { clearPlantCache } from "./plantService";
 import { errorMessage } from "./errors";
 
@@ -10,9 +16,12 @@ export interface PlantRecord extends SpeciesRecord, Partial<PlantDetailsInput> {
 export interface PlantInput extends Partial<PlantDetailsInput> {
   commonName: string;
   scientificName?: string;
+  /** Specimen code, e.g. NDDU-0001. Set once when the plant is created. */
+  code?: string;
   /** Id of the genus row. */
   genus?: string;
   author?: string;
+  botanicalAbbreviation?: string;
   year?: number | string;
   conservationStatus?: string;
   notes?: string;
@@ -32,64 +41,75 @@ const speciesBody = (data: PlantInput, imageFile?: File): FormData | Record<stri
     scientificName: (data.scientificName ?? "").trim(),
     genus: data.genus ?? "",
     author: (data.author ?? "").trim(),
+    botanicalAbbreviation: (data.botanicalAbbreviation ?? "").trim(),
     conservationStatus: (data.conservationStatus ?? "").trim(),
     notes: (data.notes ?? "").trim(),
   };
   const year = data.year ? Number(data.year) : null;
+  // The code is sent only when given (new plants), so editing never renumbers a tagged plant
+  const withCode = data.code ? { ...fields, code: data.code } : fields;
 
-  if (!imageFile) return { ...fields, year };
+  if (!imageFile) return { ...withCode, year };
 
   const form = new FormData();
-  Object.entries(fields).forEach(([key, value]) => form.append(key, value));
+  Object.entries(withCode).forEach(([key, value]) => form.append(key, value));
   if (year) form.append("year", String(year));
   form.append("field", imageFile, imageFile.name);
   return form;
 };
 
+/** Request body for the `details` collection: plain data unless a photo changed. */
+const detailsBody = (
+  plantId: string,
+  details: PlantDetailsInput,
+  images: SectionImages
+): FormData | Record<string, unknown> => {
+  const fields = { species: plantId, ...details };
+  const changed = SECTION_KEYS.filter((key) => images[key]);
+  if (changed.length === 0) return fields;
+
+  const form = new FormData();
+  Object.entries(fields).forEach(([key, value]) => form.append(key, value));
+  // PocketBase: "name+" adds files to a field, "name-" deletes the named ones
+  changed.forEach((key) => {
+    images[key]?.remove.forEach((name) => form.append(`${key}Image-`, name));
+    images[key]?.add.forEach((file) => form.append(`${key}Image+`, file, file.name));
+  });
+  return form;
+};
+
 /** Update the plant's `details` row, creating it if it does not exist. */
-async function saveDetails(plantId: string, details: PlantDetailsInput): Promise<void> {
+async function saveDetails(
+  plantId: string,
+  details: PlantDetailsInput,
+  images: SectionImages
+): Promise<void> {
   const existing = await pb.collection("details").getList<DetailsRecord>(1, 1, {
     filter: pb.filter("species = {:id}", { id: plantId }),
     requestKey: null,
   });
 
   if (existing.items.length > 0) {
-    await pb.collection("details").update(existing.items[0].id, { ...details, species: plantId });
+    await pb.collection("details").update(existing.items[0].id, detailsBody(plantId, details, images));
   } else {
-    await pb.collection("details").create({ species: plantId, ...details });
+    await pb.collection("details").create(detailsBody(plantId, details, images));
   }
-}
-
-/** All plants with their details. Two requests, however many plants there are. */
-export async function getPlants(): Promise<PlantRecord[]> {
-  const [species, details] = await Promise.all([
-    pb.collection("species").getFullList<SpeciesRecord>({ requestKey: null }),
-    pb.collection("details").getFullList<DetailsRecord>({ requestKey: null }),
-  ]);
-  const detailsBySpecies = new Map(details.map((row) => [row.species, row]));
-
-  return species.map((plant) => {
-    const row = detailsBySpecies.get(plant.id);
-    return {
-      ...plant,
-      morphology: row?.morphology ?? "",
-      ecology: row?.ecology ?? "",
-      distribution: row?.distribution ?? "",
-      uses: row?.uses ?? "",
-    };
-  });
 }
 
 /**
  * Create a plant and its details. If the details cannot be saved the new plant is
  * removed again, so the database never keeps a plant without details.
  */
-export async function createPlant(data: PlantInput, imageFile?: File): Promise<PlantRecord> {
+export async function createPlant(
+  data: PlantInput,
+  imageFile?: File,
+  sectionImages: SectionImages = {}
+): Promise<PlantRecord> {
   try {
     const record = await pb.collection("species").create<SpeciesRecord>(speciesBody(data, imageFile));
 
     try {
-      await saveDetails(record.id, detailsOf(data));
+      await saveDetails(record.id, detailsOf(data), sectionImages);
     } catch (detailsError) {
       try {
         await pb.collection("species").delete(record.id);
@@ -115,13 +135,14 @@ export async function createPlant(data: PlantInput, imageFile?: File): Promise<P
 export async function updatePlant(
   id: string,
   data: PlantInput,
-  imageFile?: File
+  imageFile?: File,
+  sectionImages: SectionImages = {}
 ): Promise<PlantRecord> {
   try {
     const record = await pb.collection("species").update<SpeciesRecord>(id, speciesBody(data, imageFile));
 
     try {
-      await saveDetails(id, detailsOf(data));
+      await saveDetails(id, detailsOf(data), sectionImages);
     } catch (detailsError) {
       throw new Error(
         `The plant information was saved, but the description sections ` +
@@ -170,6 +191,13 @@ export async function deletePlant(id: string): Promise<void> {
       throw new Error(
         `The plant could not be deleted (${errorMessage(error)}) and its description sections ` +
           `could not be restored. Open the plant and re-enter them.`
+      );
+    }
+    // deleting a row also deletes its files, so photos cannot be put back
+    if (removed.some((row) => SECTION_KEYS.some((key) => row[`${key}Image`]?.length))) {
+      throw new Error(
+        `The plant could not be deleted (${errorMessage(error)}). Its text was kept, but the ` +
+          `section photos were removed. Open the plant and add them again.`
       );
     }
     throw error;

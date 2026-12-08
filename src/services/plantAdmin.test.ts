@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const calls: string[] = [];
+const detailBodies: unknown[] = [];
 const state = { detailsFails: false, speciesDeleteFails: false, detailRows: [] as Array<Record<string, string>> };
 
 vi.mock("../back-end/db", () => {
   const collection = (name: string) => ({
     create: vi.fn(async (body: Record<string, unknown>) => {
       calls.push(`${name}.create`);
+      if (name === "details") detailBodies.push(body);
       if (name === "details" && state.detailsFails) throw new Error("details down");
       return { id: name === "species" ? "plant1plant1plan" : "d1", ...body };
     }),
@@ -29,6 +31,7 @@ import { createPlant, deletePlant, updatePlant } from "./plantAdmin";
 
 beforeEach(() => {
   calls.length = 0;
+  detailBodies.length = 0;
   state.detailsFails = false;
   state.speciesDeleteFails = false;
   state.detailRows = [];
@@ -45,6 +48,21 @@ describe("createPlant", () => {
     const plant = await createPlant({ commonName: "Narra", ecology: "forest" });
     expect(plant.ecology).toBe("forest");
     expect(calls.some((c) => c.startsWith("species.delete"))).toBe(false);
+  });
+});
+
+describe("section photos", () => {
+  it("adds every chosen photo and leaves the other sections alone", async () => {
+    const add = ["leaf.png", "bark.png"].map((name) => new File(["x"], name, { type: "image/png" }));
+    await createPlant({ commonName: "Narra" }, undefined, { ecology: { add, remove: [] } });
+    const body = detailBodies[0] as FormData;
+    expect(body.getAll("ecologyImage+").map((f) => (f as File).name)).toEqual(["leaf.png", "bark.png"]);
+    expect(body.has("usesImage+")).toBe(false);
+  });
+
+  it("names the photos to delete", async () => {
+    await createPlant({ commonName: "Narra" }, undefined, { uses: { add: [], remove: ["a.jpg"] } });
+    expect((detailBodies[0] as FormData).getAll("usesImage-")).toEqual(["a.jpg"]);
   });
 });
 
