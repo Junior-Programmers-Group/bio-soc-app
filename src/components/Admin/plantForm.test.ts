@@ -3,6 +3,7 @@ import type { Plant } from "../../types/plant";
 import {
   EMPTY_FORM,
   formFromPlant,
+  imagesFromForm,
   nextSpecimenCode,
   payloadFromForm,
   toggledStatus,
@@ -41,6 +42,25 @@ describe("payloadFromForm", () => {
   });
 });
 
+describe("botanical abbreviation and section photos", () => {
+  it("loads them into the form and saves the abbreviation", () => {
+    const form = formFromPlant(plant({ botanicalAbbreviation: "PI", sectionPhotos: { ecology: [{ name: "e.jpg", url: "/e.jpg" }] } }));
+    expect(form.sectionPhotos.ecology).toHaveLength(1);
+    expect(imagesFromForm(form)).toEqual({});
+    expect(payloadFromForm(form).botanicalAbbreviation).toBe("PI");
+  });
+
+  it("uploads only new photos and deletes only removed ones", () => {
+    const file = new File(["x"], "new.png", { type: "image/png" });
+    const images = imagesFromForm({
+      ...EMPTY_FORM,
+      sectionPhotos: { uses: [{ name: "old.jpg", url: "/old.jpg" }, { file, url: "blob:new" }] },
+      removedPhotos: { uses: ["gone.jpg"] },
+    });
+    expect(images).toEqual({ uses: { add: [file], remove: ["gone.jpg"] } });
+  });
+});
+
 describe("validatePlantForm", () => {
   it("asks for the missing essentials", () => {
     expect(validatePlantForm(EMPTY_FORM, true)).toBe("Add a common name, a genus, a photo before saving.");
@@ -59,8 +79,13 @@ describe("validateImage", () => {
 });
 
 describe("toggledStatus", () => {
-  it("recognises the three designed statuses and nothing else", () => {
+  it("recognises the IUCN categories as stored", () => {
     expect(toggledStatus("Vulnerable ")).toBe("VU");
-    expect(toggledStatus("Data Deficient (DD)")).toBeNull();
+    expect(toggledStatus("Data Deficient (DD)")).toBe("DD");
+    expect(toggledStatus("Not Evaluated (by International Union for Conservation of Nature)")).toBe("NE");
+    expect(toggledStatus("Extinct in the Wild")).toBe("EW");
+    expect(toggledStatus("Extinct")).toBe("EX");
+    expect(toggledStatus("Critically Endangered")).toBe("CR");
+    expect(toggledStatus("unknown")).toBeNull();
   });
 });

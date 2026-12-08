@@ -1,4 +1,6 @@
 
+import type { SectionKey, SectionPhoto } from "./records";
+
 export interface Plant {
   id: string;
   name?: string;
@@ -16,6 +18,7 @@ export interface Plant {
   genus?: string;  // Reference to genus name or ID
   genusId?: string;  // Genus record ID (if available separately)
   author?: string;  // Author who named the species
+  botanicalAbbreviation?: string;  // Shown beside the scientific name
   year?: number;  // Year of scientific description
   conservationStatus?: string;  // Conservation status
   notes?: string;  // Additional notes
@@ -35,6 +38,7 @@ export interface Plant {
   ecology?: string;
   distribution?: string;
   uses?: string;
+  sectionPhotos?: Partial<Record<SectionKey, SectionPhoto[]>>;
   
   // Legacy
   description?: string;

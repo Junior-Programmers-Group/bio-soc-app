@@ -6,7 +6,7 @@ import {
   type StatusFilter,
   type StatusRow,
 } from "../../../pages/DiscoverPlants/discoverLogic";
-import { statusOf } from "../../../lib/status";
+import StatusSelect from "../../Flora/StatusSelect";
 import styles from "./Filters.module.css";
 
 interface SelectProps {
@@ -46,6 +46,9 @@ function TaxSelect({ filter, onChange, compact = false }: SelectProps) {
   );
 }
 
+const statusChoices = (rows: StatusRow[]) =>
+  rows.map((row) => ({ ...row, code: row.key === "All" ? undefined : row.key }));
+
 interface CommonProps {
   rankFilters: RankFilter[];
   statusRows: StatusRow[];
@@ -83,21 +86,7 @@ export function FilterSidebar(props: CommonProps) {
 
       <div className={styles.statusBlock}>
         <span className={styles.statusTitle}>Conservation status</span>
-        {statusRows.map((row) => (
-          <button
-            key={row.key}
-            type="button"
-            className={`${styles.statusRow} ${status === row.key ? styles.statusRowOn : ""} ${
-              row.key === "All" ? styles.dotAll : statusOf(row.label).className
-            }`}
-            onClick={() => onStatus(row.key)}
-            aria-pressed={status === row.key}
-          >
-            <span className={styles.statusDot}></span>
-            <span className={styles.statusLabel}>{row.label}</span>
-            <span className={styles.statusCount}>{row.count}</span>
-          </button>
-        ))}
+        <StatusSelect choices={statusChoices(statusRows)} value={status} onChange={onStatus} />
       </div>
 
       <div className={styles.moreBlock}>
@@ -152,19 +141,7 @@ export function FilterSheet(props: SheetProps) {
 
         <div className={styles.chipsBlock}>
           <span className={styles.chipsTitle}>Conservation status</span>
-          <div className={styles.chips}>
-            {statusRows.map((row) => (
-              <button
-                key={row.key}
-                type="button"
-                className={`${styles.chip} ${status === row.key ? styles.chipOn : ""}`}
-                onClick={() => onStatus(row.key)}
-                aria-pressed={status === row.key}
-              >
-                {row.label}
-              </button>
-            ))}
-          </div>
+          <StatusSelect choices={statusChoices(statusRows)} value={status} onChange={onStatus} />
         </div>
 
         <button type="button" className={styles.sheetMore} onClick={onToggleMore} aria-expanded={moreOpen}>

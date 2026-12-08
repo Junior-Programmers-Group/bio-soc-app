@@ -1,5 +1,5 @@
 import type { Plant } from "../types/plant";
-import type { DetailsRecord, SpeciesRecord, TaxonRecord } from "../types/records";
+import { SECTION_KEYS, type DetailsRecord, type SpeciesRecord, type TaxonRecord } from "../types/records";
 import pb from "../back-end/db";
 import { getSpeciesImageUrl } from "./imageUrl";
 import { isNotFound } from "./errors";
@@ -115,6 +115,17 @@ const fetchDomainNames = async (): Promise<Map<string, string>> => {
 // Plants
 // ---------------------------------------------------------------------------
 
+const sectionPhotosOf = (details: DetailsRecord | undefined): Plant["sectionPhotos"] => {
+  const photos: NonNullable<Plant["sectionPhotos"]> = {};
+  for (const key of SECTION_KEYS) {
+    const names = details?.[`${key}Image`] ?? [];
+    if (details && names.length) {
+      photos[key] = names.map((name) => ({ name, url: pb.files.getURL(details, name) }));
+    }
+  }
+  return photos;
+};
+
 const toPlant = (
   record: SpeciesRecord,
   details: DetailsRecord | undefined,
@@ -136,6 +147,7 @@ const toPlant = (
     genus: taxonomy.genus || "",
     genusId: record.genus || "",
     author: record.author || "",
+    botanicalAbbreviation: record.botanicalAbbreviation || "",
     year: record.year || undefined,
     conservationStatus: record.conservationStatus || "",
     notes: record.notes || "",
@@ -150,6 +162,7 @@ const toPlant = (
     ecology: details?.ecology || "",
     distribution: details?.distribution || "",
     uses: details?.uses || "",
+    sectionPhotos: sectionPhotosOf(details),
   };
 };
 

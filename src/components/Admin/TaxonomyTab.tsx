@@ -13,7 +13,7 @@ interface Rank {
   plural: string;
   /** The rank above, whose record this one belongs to. */
   parent: RankKey | "";
-  /** Domain and Family also take an optional "date discovered". */
+  /** Domain and Family also take an optional "date described". */
   hasDate: boolean;
   example: string;
 }
@@ -118,7 +118,7 @@ export default function TaxonomyTab({ taxonomy, isMobile, create, onCreated, not
 
   const dateField = rank.hasDate && (
     <label className={styles.field}>
-      <span>Date discovered</span>
+      <span>Date described</span>
       <input className={styles.input} value={form.date} onChange={(e) => setField("date", e.target.value)} placeholder="e.g. 1836" />
     </label>
   );
@@ -252,7 +252,7 @@ export default function TaxonomyTab({ taxonomy, isMobile, create, onCreated, not
           </div>
           <div className={styles.existingCols}>
             <span>Name</span>
-            <span>{parentRank ? parentRank.name : "Date discovered"}</span>
+            <span>{parentRank ? parentRank.name : "Date described"}</span>
             <span>Description</span>
           </div>
           {rows.map((row) => (

@@ -1,7 +1,8 @@
 import type { Plant } from "../../types/plant";
 import type { UserRecord } from "../../services/userAdmin";
-import { statusOf } from "../../lib/status";
+import { statusOf, type StatusKey } from "../../lib/status";
 import { formatMonthDay } from "../../lib/format";
+import StatusSummary from "./StatusSummary";
 import styles from "./tabs.module.css";
 
 interface Props {
@@ -9,6 +10,7 @@ interface Props {
   users: UserRecord[];
   isMobile: boolean;
   onEditPlant: (plant: Plant) => void;
+  onShowStatus: (status: StatusKey) => void;
 }
 
 interface Activity {
@@ -39,20 +41,20 @@ const recentActivity = (plants: Plant[]): Activity[] => {
   return events.sort((a, b) => b.time - a.time).slice(0, 4);
 };
 
-export default function OverviewTab({ plants, users, isMobile, onEditPlant }: Props) {
+export default function OverviewTab({ plants, users, isMobile, onEditPlant, onShowStatus }: Props) {
   const missing = plants.filter((p) => !p.image);
   const now = new Date();
   const addedThisMonth = plants.filter((p) => {
     const created = new Date(toTime(p.created));
     return created.getFullYear() === now.getFullYear() && created.getMonth() === now.getMonth();
   }).length;
-  const threatened = plants.filter((p) => ["VU", "EN"].includes(statusOf(p.conservationStatus).key)).length;
+  const threatened = plants.filter((p) => ["VU", "EN", "CR"].includes(statusOf(p.conservationStatus).key)).length;
   const verified = users.filter((u) => u.verified).length;
 
   const stats = [
     { label: "Plant profiles", value: String(plants.length), note: `${addedThisMonth} added this month` },
     { label: "Missing photos", value: String(missing.length), note: "Shown below" },
-    { label: "Threatened species", value: String(threatened), note: "Vulnerable or endangered" },
+    { label: "Threatened species", value: String(threatened), note: "Vulnerable to critically endangered" },
     { label: "Verified users", value: `${verified}/${users.length}`, note: `${users.length - verified} waiting for verification` },
   ];
 
@@ -67,6 +69,7 @@ export default function OverviewTab({ plants, users, isMobile, onEditPlant }: Pr
             </div>
           ))}
         </div>
+        <StatusSummary plants={plants} onOpen={onShowStatus} />
         <span className={styles.mHeading}>Needs a photo · {missing.length}</span>
         {missing.slice(0, 4).map((plant) => (
           <div key={plant.id} className={`${styles.mCard} ${styles.mCardPlain}`}>
@@ -96,6 +99,8 @@ export default function OverviewTab({ plants, users, isMobile, onEditPlant }: Pr
           </div>
         ))}
       </div>
+
+      <StatusSummary plants={plants} onOpen={onShowStatus} />
 
       <div className={styles.twoCols}>
         <div className={styles.panel}>

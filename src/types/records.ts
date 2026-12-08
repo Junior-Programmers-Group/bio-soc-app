@@ -24,6 +24,8 @@ export interface SpeciesRecord {
   /** Id of the genus row. */
   genus?: string;
   author?: string;
+  /** Shown beside the scientific name; separate from the author. */
+  botanicalAbbreviation?: string;
   year?: number;
   conservationStatus?: string;
   notes?: string;
@@ -35,12 +37,36 @@ export interface SpeciesRecord {
 /** A row of the `details` collection (one per species). */
 export interface DetailsRecord {
   id: string;
+  collectionId?: string;
+  collectionName?: string;
   species: string;
   morphology?: string;
   ecology?: string;
   distribution?: string;
   uses?: string;
+  /** Optional photo file names for each section. */
+  morphologyImage?: string[];
+  ecologyImage?: string[];
+  distributionImage?: string[];
+  usesImage?: string[];
 }
+
+/** The sections stored in `details`: each has a text and optional `<key>Image` photos. */
+export const SECTION_KEYS = ["morphology", "ecology", "distribution", "uses"] as const;
+export type SectionKey = (typeof SECTION_KEYS)[number];
+
+/** Matches "max select" on the `<key>Image` fields in PocketBase. */
+export const MAX_SECTION_PHOTOS = 5;
+
+/** A stored section photo. */
+export interface SectionPhoto {
+  /** File name, needed to remove it. */
+  name: string;
+  url: string;
+}
+
+/** Photo changes to save, per section: files to upload and file names to delete. */
+export type SectionImages = Partial<Record<SectionKey, { add: File[]; remove: string[] }>>;
 
 /** The long-text fields stored in `details`. */
 export interface PlantDetailsInput {

@@ -1,5 +1,5 @@
 import type { Plant } from "../../types/plant";
-import { statusOf, type StatusKey } from "../../lib/status";
+import { statusOf, STATUS_OPTIONS, type StatusKey } from "../../lib/status";
 
 export type SearchMode = "all" | "name" | "sci";
 export type StatusFilter = "All" | Exclude<StatusKey, "OTHER">;
@@ -86,15 +86,13 @@ export interface StatusRow {
   count: number;
 }
 
-/** "Any status" and the three designed statuses, counted within the current query and ranks. */
+/** "Any status" and every IUCN category, counted within the current query and ranks. */
 export const buildStatusRows = (searched: Plant[], taxonomy: Taxonomy): StatusRow[] => {
   const pool = searched.filter((p) => fitsTaxonomy(p, taxonomy));
   const countOf = (key: StatusKey) => pool.filter((p) => statusOf(p.conservationStatus).key === key).length;
   return [
     { key: "All", label: "Any status", count: pool.length },
-    { key: "LC", label: "Least Concern", count: countOf("LC") },
-    { key: "VU", label: "Vulnerable", count: countOf("VU") },
-    { key: "EN", label: "Endangered", count: countOf("EN") },
+    ...STATUS_OPTIONS.map((s) => ({ key: s.key, label: s.label, count: countOf(s.key) })),
   ];
 };
 

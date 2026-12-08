@@ -5,8 +5,8 @@ import styles from "./Navbar.module.css";
 const SCROLLED_AFTER_PX = 50;
 
 /**
- * Home page header. Same look as the redesigned header, but transparent over
- * the hero and solid once the page is scrolled. On phones the links move into
+ * Home page header. Same layout as the redesigned header, but transparent over
+ * the hero and dark green once the page is scrolled. On phones the links move into
  * a menu opened by the hamburger button.
  */
 const Navbar = () => {

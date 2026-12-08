@@ -1,6 +1,14 @@
 import type { PlantInput } from "../../services/plantAdmin";
 import type { Plant } from "../../types/plant";
-import { STATUS_OPTIONS, type StatusKey } from "../../lib/status";
+import { SECTION_KEYS, type SectionImages, type SectionKey } from "../../types/records";
+import { categoryOf, type StatusKey } from "../../lib/status";
+
+/** A section photo in the form: stored ones have a `name`, newly chosen ones a `file`. */
+export interface FormPhoto {
+  url: string;
+  name?: string;
+  file?: File;
+}
 
 /** What the New plant / Edit plant form holds while it is open. */
 export interface PlantFormData {
@@ -10,6 +18,7 @@ export interface PlantFormData {
   /** Id of the selected genus row. */
   genus: string;
   author: string;
+  botanicalAbbreviation: string;
   year: string;
   /** The status text saved to the database. */
   conservationStatus: string;
@@ -21,6 +30,10 @@ export interface PlantFormData {
   uses: string;
   imageFile: File | null;
   imagePreview: string;
+  /** The photos each section will have after saving. */
+  sectionPhotos: Partial<Record<SectionKey, FormPhoto[]>>;
+  /** Names of stored photos taken off in this form. */
+  removedPhotos: Partial<Record<SectionKey, string[]>>;
 }
 
 export const EMPTY_FORM: PlantFormData = {
@@ -28,6 +41,7 @@ export const EMPTY_FORM: PlantFormData = {
   scientificName: "",
   genus: "",
   author: "",
+  botanicalAbbreviation: "",
   year: "",
   conservationStatus: "Least Concern",
   notes: "",
@@ -37,6 +51,8 @@ export const EMPTY_FORM: PlantFormData = {
   uses: "",
   imageFile: null,
   imagePreview: "",
+  sectionPhotos: {},
+  removedPhotos: {},
 };
 
 /** Fill the form from an existing plant. */
@@ -45,6 +61,7 @@ export const formFromPlant = (plant: Plant): PlantFormData => ({
   scientificName: plant.scientificName,
   genus: plant.genusId ?? "",
   author: plant.author ?? "",
+  botanicalAbbreviation: plant.botanicalAbbreviation ?? "",
   year: plant.year ? String(plant.year) : "",
   conservationStatus: plant.conservationStatus ?? "",
   notes: plant.notes ?? "",
@@ -54,6 +71,8 @@ export const formFromPlant = (plant: Plant): PlantFormData => ({
   uses: plant.uses ?? "",
   imageFile: null,
   imagePreview: plant.image ?? "",
+  sectionPhotos: { ...plant.sectionPhotos },
+  removedPhotos: {},
 });
 
 /** What the form saves. The image is passed to the service separately. */
@@ -62,6 +81,7 @@ export const payloadFromForm = (data: PlantFormData, code?: string): PlantInput 
   scientificName: data.scientificName,
   genus: data.genus,
   author: data.author,
+  botanicalAbbreviation: data.botanicalAbbreviation,
   year: data.year ? Number(data.year) : undefined,
   conservationStatus: data.conservationStatus,
   notes: data.notes,
@@ -71,6 +91,17 @@ export const payloadFromForm = (data: PlantFormData, code?: string): PlantInput 
   uses: data.uses,
   code,
 });
+
+/** The photo uploads and deletions the form asks for. */
+export const imagesFromForm = (data: PlantFormData): SectionImages => {
+  const images: SectionImages = {};
+  for (const key of SECTION_KEYS) {
+    const add = (data.sectionPhotos[key] ?? []).flatMap((photo) => (photo.file ? [photo.file] : []));
+    const remove = data.removedPhotos[key] ?? [];
+    if (add.length || remove.length) images[key] = { add, remove };
+  }
+  return images;
+};
 
 /** The next free specimen code: NDDU-0012 after NDDU-0011. */
 export const nextSpecimenCode = (plants: Array<Pick<Plant, "code">>): string => {
@@ -83,7 +114,7 @@ export const nextSpecimenCode = (plants: Array<Pick<Plant, "code">>): string => 
 
 /** Check an image chosen for upload. Returns a message, or "" when it is fine. */
 export const validateImage = (file: File): string => {
-  if (!file.type.startsWith("image/")) return "Please choose an image file (JPG or PNG).";
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return "Please choose an image file (JPG, PNG or WebP).";
   if (file.size > 5 * 1024 * 1024) return "That image is over 5 MB.";
   return "";
 };
@@ -97,8 +128,6 @@ export const validatePlantForm = (data: PlantFormData, isNew: boolean): string =
   return missing.length ? `Add ${missing.join(", ")} before saving.` : "";
 };
 
-/** Which of the three designed status toggles is on (none for other statuses). */
-export const toggledStatus = (conservationStatus: string): Exclude<StatusKey, "OTHER"> | null => {
-  const text = conservationStatus.trim().toLowerCase();
-  return STATUS_OPTIONS.find((s) => text.startsWith(s.label.toLowerCase()))?.key ?? null;
-};
+/** Which status button is on (none for unrecognised text). */
+export const toggledStatus = (conservationStatus: string): Exclude<StatusKey, "OTHER"> | null =>
+  categoryOf(conservationStatus)?.key ?? null;

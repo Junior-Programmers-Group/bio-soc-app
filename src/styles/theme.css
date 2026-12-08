@@ -56,6 +56,21 @@
   --en-text: #a2361f;
   --en-dot: #d4553a;
   /* any other status (Data Deficient, Not Evaluated, ...) */
+  --nt-bg: #eef3d6;
+  --nt-text: #56661a;
+  --nt-dot: #93ad2c;
+  --cr-bg: #f8d7d7;
+  --cr-text: #86141a;
+  --cr-dot: #b3202a;
+  --ew-bg: #ece2f2;
+  --ew-text: #59307a;
+  --ew-dot: #7d47a8;
+  --ex-bg: #dcdcdc;
+  --ex-text: #1c1c1c;
+  --ex-dot: #1c1c1c;
+  --dd-bg: #e4e8ec;
+  --dd-text: #45525e;
+  --dd-dot: #7d8b99;
   --other-bg: var(--hover);
   --other-text: var(--muted);
   --other-dot: var(--faint);

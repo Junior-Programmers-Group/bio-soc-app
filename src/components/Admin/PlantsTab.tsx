@@ -1,27 +1,30 @@
 import { useState } from "react";
 import type { Plant } from "../../types/plant";
-import { statusOf, STATUS_OPTIONS } from "../../lib/status";
+import { statusOf, STATUS_OPTIONS, type StatusKey } from "../../lib/status";
 import { formatMonthDay } from "../../lib/format";
 import PlantPhoto from "../Flora/PlantPhoto";
+import StatusSelect from "../Flora/StatusSelect";
 import styles from "./tabs.module.css";
 
 interface Props {
   plants: Plant[];
   isMobile: boolean;
+  /** Category to start filtered by, when arriving from the Overview. */
+  initialStatus?: StatusKey;
   onQr: (plant: Plant) => void;
   onEdit: (plant: Plant) => void;
   onDelete: (plant: Plant) => void;
 }
 
-type Filter = "All" | "LC" | "VU" | "EN";
+type Filter = "All" | StatusKey;
 
-const FILTERS: Array<{ key: Filter; label: string }> = [
+const FILTERS: Array<{ key: Filter; label: string; code?: string }> = [
   { key: "All", label: "All" },
-  ...STATUS_OPTIONS.map((s) => ({ key: s.key, label: s.label })),
+  ...STATUS_OPTIONS.map((s) => ({ key: s.key, label: s.label, code: s.key })),
 ];
 
-export default function PlantsTab({ plants, isMobile, onQr, onEdit, onDelete }: Props) {
-  const [filter, setFilter] = useState<Filter>("All");
+export default function PlantsTab({ plants, isMobile, initialStatus, onQr, onEdit, onDelete }: Props) {
+  const [filter, setFilter] = useState<Filter>(initialStatus ?? "All");
   const [query, setQuery] = useState("");
 
   const q = query.trim().toLowerCase();
@@ -36,6 +39,20 @@ export default function PlantsTab({ plants, isMobile, onQr, onEdit, onDelete }: 
     key === "All" ? searched.length : searched.filter((p) => statusOf(p.conservationStatus).key === key).length;
   const items = searched.filter((p) => filter === "All" || statusOf(p.conservationStatus).key === filter);
 
+  const statusFilter = (
+    <StatusSelect
+      choices={[
+        ...FILTERS,
+        // only when some plant has blank or unrecognised text
+        ...(plants.some((p) => statusOf(p.conservationStatus).key === "OTHER")
+          ? [{ key: "OTHER" as const, label: "No recognised status" }]
+          : []),
+      ].map((f) => ({ ...f, count: countOf(f.key) }))}
+      value={filter}
+      onChange={setFilter}
+    />
+  );
+
   /* ---------------- phone ---------------- */
   if (isMobile) {
     return (
@@ -44,18 +61,7 @@ export default function PlantsTab({ plants, isMobile, onQr, onEdit, onDelete }: 
           <i className="bi bi-search"></i>
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search plants" aria-label="Search plants" />
         </div>
-        <div className={styles.mChips}>
-          {FILTERS.map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              className={`${styles.mChip} ${filter === f.key ? styles.mChipOn : ""}`}
-              onClick={() => setFilter(f.key)}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+        {statusFilter}
         {items.map((plant) => {
           const status = statusOf(plant.conservationStatus);
           return (
@@ -97,19 +103,7 @@ export default function PlantsTab({ plants, isMobile, onQr, onEdit, onDelete }: 
   return (
     <>
       <div className={styles.toolbar}>
-        <div className={styles.segments} role="group" aria-label="Status">
-          {FILTERS.map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              className={`${styles.segment} ${filter === f.key ? styles.segmentOn : ""}`}
-              onClick={() => setFilter(f.key)}
-              aria-pressed={filter === f.key}
-            >
-              {f.label} <span>{countOf(f.key)}</span>
-            </button>
-          ))}
-        </div>
+        <div className={styles.statusFilter}>{statusFilter}</div>
         <div className={styles.search}>
           <i className="bi bi-search"></i>
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name or code" aria-label="Search by name or code" />

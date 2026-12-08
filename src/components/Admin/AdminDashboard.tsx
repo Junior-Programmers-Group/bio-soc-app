@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { StatusKey } from "../../lib/status";
 import pb from "../../back-end/db";
 import type { Plant } from "../../types/plant";
 import type { UserRecord } from "../../services/userAdmin";
@@ -45,6 +46,12 @@ export default function AdminDashboard({ onLogout }: Props) {
   const { toasts, push, dismiss } = useToasts();
 
   const [tab, setTab] = useState<Tab>("overview");
+  const [plantStatus, setPlantStatus] = useState<StatusKey>(); // set by the Overview chart
+
+  const openTab = (key: Tab) => {
+    setPlantStatus(undefined);
+    setTab(key);
+  };
   const [qrPlant, setQrPlant] = useState<Plant | null>(null);
   const [qrImage, setQrImage] = useState("");
   const [qrBusy, setQrBusy] = useState(false);
@@ -148,9 +155,14 @@ export default function AdminDashboard({ onLogout }: Props) {
       </button>
     </div>
   ) : tab === "overview" ? (
-    <OverviewTab plants={data.plants} users={data.users} isMobile={isMobile} onEditPlant={setEditing} />
+    <OverviewTab plants={data.plants} users={data.users} isMobile={isMobile} onEditPlant={setEditing}
+      onShowStatus={(status) => {
+        setPlantStatus(status);
+        setTab("plants");
+      }}
+    />
   ) : tab === "plants" ? (
-    <PlantsTab plants={data.plants} isMobile={isMobile} onQr={openQr} onEdit={setEditing} onDelete={setDeletingPlant} />
+    <PlantsTab plants={data.plants} isMobile={isMobile} initialStatus={plantStatus} onQr={openQr} onEdit={setEditing} onDelete={setDeletingPlant} />
   ) : tab === "taxonomy" ? (
     <TaxonomyTab
       taxonomy={data.taxonomy}
@@ -253,11 +265,18 @@ export default function AdminDashboard({ onLogout }: Props) {
             <span>Flora admin</span>
             <h1>{current.label}</h1>
           </div>
-          {!isUsers && (
-            <button type="button" className={styles.mobilePlus} onClick={openNew} title="New plant" aria-label="New plant">
-              <i className="bi bi-plus-lg"></i>
-            </button>
-          )}
+          <div className={styles.mobileActions}>
+            {onLogout && (
+              <button type="button" className={styles.mobileLogout} onClick={onLogout} title="Log out" aria-label="Log out">
+                <i className="bi bi-box-arrow-right"></i>
+              </button>
+            )}
+            {!isUsers && (
+              <button type="button" className={styles.mobilePlus} onClick={openNew} title="New plant" aria-label="New plant">
+                <i className="bi bi-plus-lg"></i>
+              </button>
+            )}
+          </div>
         </div>
         <div className={styles.mobileContent}>{content}</div>
         <nav className={styles.mobileTabs} aria-label="Admin sections">
@@ -266,7 +285,7 @@ export default function AdminDashboard({ onLogout }: Props) {
               key={t.key}
               type="button"
               className={`${styles.mobileTab} ${tab === t.key ? styles.mobileTabOn : ""}`}
-              onClick={() => setTab(t.key)}
+              onClick={() => openTab(t.key)}
             >
               <i className={`bi ${t.icon}`}></i>
               {t.label}
@@ -297,7 +316,7 @@ export default function AdminDashboard({ onLogout }: Props) {
               key={t.key}
               type="button"
               className={`${styles.navItem} ${tab === t.key ? styles.navOn : ""}`}
-              onClick={() => setTab(t.key)}
+              onClick={() => openTab(t.key)}
             >
               <i className={`bi ${t.icon}`}></i>
               <span>{t.label}</span>

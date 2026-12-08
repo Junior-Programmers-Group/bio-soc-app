@@ -86,14 +86,11 @@ describe("rank filters", () => {
 });
 
 describe("status", () => {
-  it("counts the three statuses and keeps other statuses under 'Any status'", () => {
+  it("counts every IUCN category", () => {
     const rows = buildStatusRows(all, {});
-    expect(rows.map((r) => [r.key, r.count])).toEqual([
-      ["All", 3],
-      ["LC", 0],
-      ["VU", 2],
-      ["EN", 0],
-    ]);
+    expect(rows.map((r) => r.key)).toEqual(["All", "LC", "NT", "VU", "EN", "CR", "EW", "EX", "DD", "NE"]);
+    expect(rows.find((r) => r.key === "All")?.count).toBe(3);
+    expect(rows.find((r) => r.key === "VU")?.count).toBe(2);
   });
 });
 

@@ -265,6 +265,22 @@
   letter-spacing: -0.4px;
 }
 
+.mobileActions {
+  display: flex;
+  gap: 8px;
+}
+
+.mobileLogout {
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink-2);
+  border: 1px solid var(--line-strong);
+  font-size: 18px;
+}
+
 .mobilePlus {
   cursor: pointer;
   width: 44px;

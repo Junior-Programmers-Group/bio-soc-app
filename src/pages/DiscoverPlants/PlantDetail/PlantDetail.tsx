@@ -3,15 +3,19 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import SiteHeader from "../../../components/Flora/SiteHeader";
 import PlantPhoto from "../../../components/Flora/PlantPhoto";
 import type { Plant } from "../../../types/plant";
+import type { SectionPhoto } from "../../../types/records";
 import { fetchPlantById } from "../../../services/plantService";
 import { errorMessage } from "../../../services/errors";
 import { statusOf } from "../../../lib/status";
 import { useIsMobile } from "../../../hooks/useMediaQuery";
+import SectionGallery from "./SectionGallery";
+import PhotoViewer from "./PhotoViewer";
 import styles from "./PlantDetail.module.css";
 
 interface Section {
   title: string;
   body: string;
+  photos?: SectionPhoto[];
 }
 
 /** Share the plant's page: the phone share sheet when there is one, else copy the link. */
@@ -52,6 +56,7 @@ export default function PlantDetail() {
   const [openSection, setOpenSection] = useState<string | null>("Overview"); // phone accordion
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
   const { share, copied } = useShare(plant);
+  const [photoOpen, setPhotoOpen] = useState(false); // main photo, full screen
 
   useEffect(() => {
     let isMounted = true;
@@ -142,11 +147,15 @@ export default function PlantDetail() {
 
   const sections: Section[] = [
     { title: "Overview", body: plant.notes || "No overview available" },
-    { title: "Morphology", body: plant.morphology || "No morphology information available" },
-    { title: "Ecology", body: plant.ecology || "No ecology information available" },
-    { title: "Distribution", body: plant.distribution || "No distribution information available" },
-    { title: "Uses", body: plant.uses || "No uses information available" },
-  ];
+    { title: "Morphology", body: plant.morphology, photos: plant.sectionPhotos?.morphology },
+    { title: "Ecology", body: plant.ecology, photos: plant.sectionPhotos?.ecology },
+    { title: "Distribution", body: plant.distribution, photos: plant.sectionPhotos?.distribution },
+    { title: "Uses", body: plant.uses, photos: plant.sectionPhotos?.uses },
+  ].map((section) => ({
+    ...section,
+    // no "nothing here" line when the section has a photo
+    body: section.body || (section.photos ? "" : `No ${section.title.toLowerCase()} information available`),
+  }));
 
   const facts: Array<{ k: string; v: string; italic?: boolean }> = [
     { k: "Order", v: plant.order || "-" },
@@ -164,12 +173,32 @@ export default function PlantDetail() {
     { rank: "Species", name: plant.scientificName || "-", italic: true },
   ];
 
+  // laid over the main photo; both only exist when the plant has one
+  const openPhoto = plant.image && (
+    <button
+      type="button"
+      className={styles.openPhoto}
+      onClick={() => setPhotoOpen(true)}
+      aria-label={`View photo of ${plant.commonName}`}
+    />
+  );
+  const photoViewer = photoOpen && plant.image && (
+    <PhotoViewer
+      photos={[{ name: plant.image, url: plant.image }]}
+      label={plant.commonName}
+      index={0}
+      onChange={() => {}}
+      onClose={() => setPhotoOpen(false)}
+    />
+  );
+
   /* ---------------- phone ---------------- */
   if (isMobile) {
     return (
       <div className={`flora ${styles.mobilePage}`}>
         <div className={styles.mobileHero}>
           <PlantPhoto src={plant.image} alt={plant.commonName} stripe={10} label />
+          {openPhoto}
           <div className={styles.mobileButtons}>
             <button type="button" className={styles.circleBtn} onClick={back} aria-label="Back">
               <i className="bi bi-arrow-left"></i>
@@ -180,11 +209,16 @@ export default function PlantDetail() {
           </div>
         </div>
 
+        {photoViewer}
+
         <div className={styles.mobileBody}>
           <div className={styles.mobileHead}>
             <span className={styles.mobileEyebrow}>{eyebrow}</span>
             <h1 className={styles.mobileTitle}>{plant.commonName}</h1>
-            <span className={styles.mobileSci}>{plant.scientificName}</span>
+            <span className={styles.mobileSci}>
+              {plant.scientificName}
+              {plant.botanicalAbbreviation && <span className={styles.abbr}> {plant.botanicalAbbreviation}</span>}
+            </span>
             <span className={`${styles.mobileBadge} ${status.className}`}>
               <span className={styles.dot6}></span>
               {status.label}
@@ -214,7 +248,12 @@ export default function PlantDetail() {
                     <span>{section.title}</span>
                     <i className={`bi ${open ? "bi-dash" : "bi-plus"}`}></i>
                   </button>
-                  {open && <p className={styles.accBody}>{section.body}</p>}
+                  {open && section.body && <p className={styles.accBody}>{section.body}</p>}
+                  {open && section.photos && (
+                    <div className={styles.accPhotos}>
+                      <SectionGallery photos={section.photos} label={`${section.title} of ${plant.commonName}`} />
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -242,13 +281,15 @@ export default function PlantDetail() {
       <div className={styles.top}>
         <div className={styles.photo}>
           <PlantPhoto src={plant.image} alt={plant.commonName} stripe={12} label labelSize={12} />
+          {openPhoto}
         </div>
         <div className={styles.info}>
           <div className={styles.titleBlock}>
             <span className={styles.eyebrow}>{eyebrow}</span>
             <h1 className={styles.title}>{plant.commonName}</h1>
             <p className={styles.sciLine}>
-              <i>{plant.scientificName}</i> <span className={styles.author}>{plant.author}</span>
+              <i>{plant.scientificName}</i>
+              {plant.botanicalAbbreviation && <span className={styles.abbr}> {plant.botanicalAbbreviation}</span>}
             </p>
             {alsoCalled && <p className={styles.aka}>Also called {alsoCalled}</p>}
           </div>
@@ -277,6 +318,8 @@ export default function PlantDetail() {
           </div>
         </div>
       </div>
+
+      {photoViewer}
 
       <div className={styles.lower}>
         <nav className={styles.onPage} aria-label="On this page">
@@ -307,7 +350,10 @@ export default function PlantDetail() {
               }}
             >
               <h2>{section.title}</h2>
-              <p>{section.body}</p>
+              {section.body && <p>{section.body}</p>}
+              {section.photos && (
+                <SectionGallery photos={section.photos} label={`${section.title} of ${plant.commonName}`} />
+              )}
             </div>
           ))}
 

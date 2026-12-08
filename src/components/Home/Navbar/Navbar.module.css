@@ -1,4 +1,5 @@
-/* Home header: the redesigned header, transparent over the hero. */
+/* Home header: the redesigned layout in the original dark green.
+   Transparent over the hero, green once scrolled and always green on phones. */
 
 .header {
   position: fixed;
@@ -22,9 +23,9 @@
 
 .scrolled {
   text-shadow: none;
-  background: var(--surface);
-  border-bottom-color: var(--line);
-  color: var(--ink);
+  background: rgba(10, 30, 20, 0.95);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 }
 
 .brand {
@@ -81,21 +82,6 @@
   color: #fff;
 }
 
-.scrolled .navItem {
-  color: var(--muted);
-}
-
-.scrolled .navItem:hover {
-  background: var(--hover);
-  color: var(--muted);
-}
-
-.scrolled .navActive,
-.scrolled .navActive:hover {
-  background: var(--primary-tint);
-  color: var(--primary);
-}
-
 .scanBtn {
   text-shadow: none;
   display: flex;
@@ -114,16 +100,6 @@
 .scanBtn:hover {
   background: var(--primary-tint);
   color: var(--primary);
-}
-
-.scrolled .scanBtn {
-  background: var(--primary);
-  color: var(--surface);
-}
-
-.scrolled .scanBtn:hover {
-  background: var(--primary-hover);
-  color: var(--surface);
 }
 
 /* ---------- phone ---------- */
@@ -172,15 +148,6 @@
   transform: rotate(-45deg);
 }
 
-.scrolled .menuButton {
-  background: var(--surface);
-  border-color: var(--line-strong);
-}
-
-.scrolled .menuButton span {
-  background: var(--ink);
-}
-
 .menu {
   position: absolute;
   top: 72px;
@@ -190,8 +157,9 @@
   flex-direction: column;
   gap: 2px;
   padding: 8px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  text-shadow: none;
+  background: rgba(15, 36, 24, 0.98);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 14px;
   box-shadow: var(--shadow-modal);
   animation: menuIn 0.2s ease;
@@ -202,19 +170,19 @@
   border-radius: 8px;
   font-size: 14px;
   font-weight: 500;
-  color: var(--ink-2);
+  color: rgba(255, 255, 255, 0.85);
   text-decoration: none;
 }
 
 .menuItem:hover {
-  background: var(--hover);
-  color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
 }
 
 .menuActive,
 .menuActive:hover {
-  background: var(--primary-tint);
-  color: var(--primary);
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
 }
 
 .menuScan {
@@ -225,16 +193,16 @@
   gap: 8px;
   height: 44px;
   border-radius: 8px;
-  background: var(--primary);
-  color: var(--surface);
+  background: var(--surface);
+  color: var(--primary);
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
 }
 
 .menuScan:hover {
-  background: var(--primary-hover);
-  color: var(--surface);
+  background: var(--primary-tint);
+  color: var(--primary);
 }
 
 @keyframes menuIn {
@@ -252,6 +220,8 @@
   .header {
     height: auto;
     padding: calc(12px + env(safe-area-inset-top)) 20px 12px;
+    background: rgba(10, 30, 20, 0.95);
+    backdrop-filter: blur(10px);
   }
 
   .right {

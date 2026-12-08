@@ -145,9 +145,16 @@
   color: var(--muted);
 }
 
-.author {
-  font-size: 16px;
-  color: var(--subtle);
+.abbr {
+  font-style: normal;
+}
+
+.openPhoto {
+  position: absolute;
+  inset: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
 }
 
 .aka {
@@ -254,7 +261,7 @@
   display: flex;
   flex-direction: column;
   gap: 36px;
-  max-width: 720px;
+  max-width: 960px;
 }
 
 .section {
@@ -277,6 +284,7 @@
 }
 
 .section p {
+  max-width: 720px;
   font-size: 16px;
   line-height: 1.7;
   color: var(--ink-2);
@@ -464,6 +472,10 @@
 
 .accHead i {
   color: var(--subtle);
+}
+
+.accPhotos {
+  padding: 0 16px 16px;
 }
 
 .accBody {

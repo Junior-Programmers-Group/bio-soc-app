@@ -1,6 +1,6 @@
 import styles from "./status.module.css";
 
-export type StatusKey = "LC" | "VU" | "EN" | "OTHER";
+export type StatusKey = "LC" | "NT" | "VU" | "EN" | "CR" | "EW" | "EX" | "DD" | "NE" | "OTHER";
 
 export interface StatusInfo {
   key: StatusKey;
@@ -12,17 +12,39 @@ export interface StatusInfo {
   className: string;
 }
 
+/** The IUCN Red List categories, in IUCN order. */
 export const STATUS_OPTIONS: Array<{ key: Exclude<StatusKey, "OTHER">; label: string }> = [
   { key: "LC", label: "Least Concern" },
+  { key: "NT", label: "Near Threatened" },
   { key: "VU", label: "Vulnerable" },
   { key: "EN", label: "Endangered" },
+  { key: "CR", label: "Critically Endangered" },
+  { key: "EW", label: "Extinct in the Wild" },
+  { key: "EX", label: "Extinct" },
+  { key: "DD", label: "Data Deficient" },
+  { key: "NE", label: "Not Evaluated" },
 ];
 
 const classFor: Record<StatusKey, string> = {
   LC: styles.lc,
+  NT: styles.nt,
   VU: styles.vu,
   EN: styles.en,
+  CR: styles.cr,
+  EW: styles.ew,
+  EX: styles.ex,
+  DD: styles.dd,
+  NE: styles.ne,
   OTHER: styles.other,
+};
+
+/** The category a stored text begins with, e.g. "Data Deficient (DD)". */
+export const categoryOf = (text?: string) => {
+  const value = (text ?? "").trim().toLowerCase();
+  // longest name first, so "Extinct in the Wild" is not read as "Extinct"
+  return [...STATUS_OPTIONS]
+    .sort((a, b) => b.label.length - a.label.length)
+    .find((s) => value.startsWith(s.label.toLowerCase()));
 };
 
 /** "Data Deficient (DD)" -> "DD"; "Not Evaluated (by IUCN)" -> "NE". */
@@ -39,13 +61,12 @@ const shortFor = (text: string): string => {
 };
 
 /**
- * Map the free-text conservation status stored in the database to one of the
- * three designed statuses. Anything else (Data Deficient, Not Evaluated, ...)
- * gets a neutral badge that keeps its own wording.
+ * Map the free-text conservation status stored in the database to an IUCN
+ * category. Anything else gets a neutral badge that keeps its own wording.
  */
 export const statusOf = (text?: string): StatusInfo => {
   const value = (text ?? "").trim();
-  const known = STATUS_OPTIONS.find((s) => value.toLowerCase().startsWith(s.label.toLowerCase()));
+  const known = categoryOf(value);
   if (known) {
     return { key: known.key, label: known.label, short: known.key, className: classFor[known.key] };
   }

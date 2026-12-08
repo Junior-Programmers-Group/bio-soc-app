@@ -203,34 +203,8 @@
   gap: 16px;
 }
 
-.segments {
-  display: flex;
-  gap: 4px;
-  background: var(--placeholder);
-  border-radius: 8px;
-  padding: 3px;
-}
-
-.segment {
-  cursor: pointer;
-  border: none;
-  padding: 7px 12px;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 500;
-  background: transparent;
-  color: var(--muted);
-}
-
-.segmentOn {
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: var(--shadow-segment);
-}
-
-.segment span {
-  font-family: var(--font-mono);
-  color: var(--subtle);
+.statusFilter {
+  width: 300px;
 }
 
 .search {

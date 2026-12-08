@@ -5,11 +5,14 @@ import { createPlant, updatePlant } from "../../services/plantAdmin";
 import { errorMessage } from "../../services/errors";
 import { splitCommonNames } from "../../lib/format";
 import { STATUS_OPTIONS } from "../../lib/status";
-import statusStyles from "../../lib/status.module.css";
+import StatusSelect from "../Flora/StatusSelect";
 import type { Plant } from "../../types/plant";
+import { MAX_SECTION_PHOTOS, SECTION_KEYS, type SectionKey } from "../../types/records";
+import SectionPhotos from "./SectionPhotos";
 import {
   EMPTY_FORM,
   formFromPlant,
+  imagesFromForm,
   nextSpecimenCode,
   payloadFromForm,
   toggledStatus,
@@ -34,8 +37,6 @@ interface Props {
   onClose: () => void;
 }
 
-const STATUS_CLASS = { LC: statusStyles.lc, VU: statusStyles.vu, EN: statusStyles.en } as const;
-
 /** New plant / Edit plant. */
 export default function PlantModal({ plant, plants, genera, onSaved, onError, onClose }: Props) {
   const isNew = plant === null;
@@ -44,10 +45,12 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
   const [moreOpen, setMoreOpen] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const objectUrl = useRef("");
+  const sectionUrls = useRef<string[]>([]);
 
-  // free the preview of a chosen file when the dialog closes
+  // free the previews of chosen files when the dialog closes
   useEffect(() => () => {
     if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+    sectionUrls.current.forEach((url) => URL.revokeObjectURL(url));
   }, []);
 
   const set = <K extends keyof PlantFormData>(key: K, value: PlantFormData[K]) =>
@@ -62,6 +65,34 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
     setForm((current) => ({ ...current, imageFile: file, imagePreview: objectUrl.current }));
   };
 
+  const addSectionPhotos = (key: SectionKey, files: File[]) => {
+    const room = MAX_SECTION_PHOTOS - (form.sectionPhotos[key]?.length ?? 0);
+    const usable = files.filter((file) => !validateImage(file));
+    const problem = files.map(validateImage).find(Boolean);
+    if (problem) onError(problem);
+    else if (usable.length > room) onError(`Each section takes up to ${MAX_SECTION_PHOTOS} photos.`);
+
+    const added = usable.slice(0, room).map((file) => ({ file, url: URL.createObjectURL(file) }));
+    sectionUrls.current.push(...added.map((photo) => photo.url));
+    setForm((current) => ({
+      ...current,
+      sectionPhotos: { ...current.sectionPhotos, [key]: [...(current.sectionPhotos[key] ?? []), ...added] },
+    }));
+  };
+
+  const removeSectionPhoto = (key: SectionKey, index: number) =>
+    setForm((current) => {
+      const photos = current.sectionPhotos[key] ?? [];
+      const name = photos[index]?.name;
+      return {
+        ...current,
+        sectionPhotos: { ...current.sectionPhotos, [key]: photos.filter((_, i) => i !== index) },
+        removedPhotos: name
+          ? { ...current.removedPhotos, [key]: [...(current.removedPhotos[key] ?? []), name] }
+          : current.removedPhotos,
+      };
+    });
+
   const save = async () => {
     const problem = validatePlantForm(form, isNew);
     if (problem) return onError(problem);
@@ -70,9 +101,9 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
     try {
       const image = form.imageFile ?? undefined;
       if (plant) {
-        await updatePlant(plant.id, payloadFromForm(form), image);
+        await updatePlant(plant.id, payloadFromForm(form), image, imagesFromForm(form));
       } else {
-        await createPlant(payloadFromForm(form, nextSpecimenCode(plants)), image);
+        await createPlant(payloadFromForm(form, nextSpecimenCode(plants)), image, imagesFromForm(form));
       }
       onSaved(splitCommonNames(form.commonName).name);
     } catch (err) {
@@ -164,8 +195,12 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
               </span>
             </label>
             <label className={styles.field}>
-              Author
-              <input className={styles.input} value={form.author} onChange={(e) => set("author", e.target.value)} />
+              Botanical abbreviation
+              <input
+                className={styles.input}
+                value={form.botanicalAbbreviation}
+                onChange={(e) => set("botanicalAbbreviation", e.target.value)}
+              />
             </label>
             <label className={styles.field}>
               Year
@@ -179,22 +214,19 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
           </div>
           <span className={styles.helper}>Family, order and class are filled in from the genus.</span>
 
-          <div className={styles.field} role="group" aria-label="Conservation status">
+          <label className={styles.field}>
+            Author
+            <input className={styles.input} value={form.author} onChange={(e) => set("author", e.target.value)} />
+          </label>
+
+          <div className={styles.field}>
             Conservation status
-            <div className={styles.toggles}>
-              {STATUS_OPTIONS.map((option) => (
-                <button
-                  key={option.key}
-                  type="button"
-                  className={`${styles.toggle} ${STATUS_CLASS[option.key]} ${selected === option.key ? styles.toggleOn : ""}`}
-                  onClick={() => set("conservationStatus", option.label)}
-                  aria-pressed={selected === option.key}
-                >
-                  <span className={styles.dot}></span>
-                  {option.label}
-                </button>
-              ))}
-            </div>
+            <StatusSelect
+              choices={STATUS_OPTIONS.map((o) => ({ ...o, code: o.key }))}
+              value={selected}
+              onChange={(key) => set("conservationStatus", STATUS_OPTIONS.find((o) => o.key === key)!.label)}
+              placeholder={form.conservationStatus || "Choose a status"}
+            />
           </div>
 
           <label className={styles.field}>
@@ -212,17 +244,28 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
             Morphology, ecology, distribution and uses
           </button>
           {moreOpen &&
-            (["morphology", "ecology", "distribution", "uses"] as const).map((key) => (
-              <label key={key} className={styles.field}>
-                {key[0].toUpperCase() + key.slice(1)}
-                <textarea
-                  className={styles.textarea}
-                  rows={3}
-                  value={form[key]}
-                  onChange={(e) => set(key, e.target.value)}
-                />
-              </label>
-            ))}
+            SECTION_KEYS.map((key) => {
+              const title = key[0].toUpperCase() + key.slice(1);
+              return (
+                <div key={key} className={styles.section}>
+                  <label className={styles.field}>
+                    {title}
+                    <textarea
+                      className={styles.textarea}
+                      rows={3}
+                      value={form[key]}
+                      onChange={(e) => set(key, e.target.value)}
+                    />
+                  </label>
+                  <SectionPhotos
+                    title={title}
+                    photos={form.sectionPhotos[key] ?? []}
+                    onAdd={(files) => addSectionPhotos(key, files)}
+                    onRemove={(index) => removeSectionPhoto(key, index)}
+                  />
+                </div>
+              );
+            })}
         </div>
       </div>
 

@@ -144,38 +144,6 @@
   margin-top: -6px;
 }
 
-.toggles {
-  display: flex;
-  gap: 6px;
-}
-
-.toggle {
-  cursor: pointer;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 38px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-}
-
-.toggleOn {
-  border-color: var(--s-dot);
-  background: var(--s-bg);
-}
-
-.dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--s-dot);
-}
-
 .textarea {
   border: 1px solid var(--line-strong);
   border-radius: 8px;
@@ -202,6 +170,47 @@
 
 .more i {
   color: var(--primary);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sectionPhotos {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.thumb {
+  position: relative;
+}
+
+.thumb img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.thumb button {
+  cursor: pointer;
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
 }
 
 @media (max-width: 768px) {
@@ -236,7 +245,4 @@
     height: 46px;
   }
 
-  .toggle {
-    height: 44px;
-  }
 }
