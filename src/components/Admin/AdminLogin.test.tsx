@@ -16,12 +16,22 @@ import AdminLogin from "./AdminLogin";
 const submit = (email: string, password: string) => {
   fireEvent.change(screen.getByLabelText("Email"), { target: { value: email } });
   fireEvent.change(screen.getByLabelText("Password"), { target: { value: password } });
-  fireEvent.click(screen.getByRole("button", { name: "Login" }));
+  fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
 };
 
 afterEach(cleanup);
 
 describe("AdminLogin", () => {
+  it("shows and hides the password", () => {
+    render(<AdminLogin />);
+    const toggle = screen.getByRole("button", { name: "Show password" });
+    expect(screen.getByLabelText("Password")).toHaveAttribute("type", "password");
+    fireEvent.click(toggle);
+    expect(screen.getByLabelText("Password")).toHaveAttribute("type", "text");
+    fireEvent.click(toggle);
+    expect(screen.getByLabelText("Password")).toHaveAttribute("type", "password");
+  });
+
   it("turns away an account without admin access and clears its session", async () => {
     auth.mockResolvedValue({ record: { isAdmin: false } });
     render(<AdminLogin />);

@@ -1,135 +1,199 @@
-.loginContainer {
+.page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #1a472f 0%, #0f3b24 100%);
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  background: #fff;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.5rem;
+  padding: 2.5rem;
+  color: #fff;
+  background:
+    linear-gradient(to top, rgba(15, 42, 30, 0.95), rgba(15, 42, 30, 0.35)),
+    url("/assets/nddu-campus.webp") center / cover no-repeat;
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.heroText {
+  margin: 0.5rem 0 0;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 1.05rem;
+}
+
+.back {
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(15, 42, 30, 0.55);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.back:hover {
+  background: rgba(15, 42, 30, 0.85);
+}
+
+.panel {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
-    Ubuntu, Cantarell, sans-serif;
+  padding: 2.5rem 1.5rem;
 }
 
-.loginBox {
+.content {
   width: 100%;
   max-width: 380px;
-  text-align: center;
 }
 
 .logo {
-  margin-bottom: 2rem;
-  display: flex;
-  justify-content: center;
-}
-
-.logo img {
-  width: 70px;
-  height: 70px;
+  display: block;
+  width: 64px;
+  height: 64px;
   object-fit: contain;
+  margin-bottom: 1.5rem;
 }
 
 .title {
-  margin: 0 0 2.5rem 0;
-  color: white;
-  font-size: 1.5rem;
-  font-weight: 400;
-  letter-spacing: 0.3px;
+  margin: 0;
+  color: #0f2a1e;
+  font-size: 2rem;
+}
+
+.subtitle {
+  margin: 0.4rem 0 2rem;
+  color: #5c6b63;
 }
 
 .error {
-  background: rgba(220, 53, 69, 0.2);
-  color: #ffcccc;
+  margin-bottom: 1.25rem;
   padding: 0.75rem 1rem;
-  border-radius: 4px;
-  margin-bottom: 1.5rem;
-  border-left: 4px solid #dc3545;
-  font-size: 0.85rem;
-  text-align: left;
-}
-
-.form {
-  margin-bottom: 2rem;
+  border-radius: 12px;
+  background: #fdecec;
+  color: #9b1c1c;
+  font-size: 0.9rem;
 }
 
 .formGroup {
-  margin-bottom: 1.2rem;
-  text-align: left;
+  margin-bottom: 1.1rem;
 }
 
 .formGroup label {
   display: block;
-  margin-bottom: 0.5rem;
-  color: white;
-  font-weight: 500;
-  font-size: 0.85rem;
+  margin-bottom: 0.4rem;
+  color: #0f2a1e;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .formGroup input {
   width: 100%;
-  padding: 0.7rem 0.75rem;
-  border: none;
-  border-radius: 4px;
-  font-size: 0.9rem;
-  font-family: inherit;
+  min-height: 52px;
+  padding: 0 0.85rem;
   box-sizing: border-box;
-  background: white;
-  color: #333;
-}
-
-.formGroup input::placeholder {
-  color: #999;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: #eef2ef;
+  color: #1f2a24;
+  transition: background-color 0.2s, box-shadow 0.2s;
+  font: inherit;
+  font-size: 1rem;
 }
 
 .formGroup input:focus {
   outline: none;
-  box-shadow: 0 0 0 2px rgba(255, 193, 7, 0.15);
+  border-color: #1a6b45;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(26, 107, 69, 0.15);
 }
 
 .formGroup input:disabled {
-  background: #f5f5f5;
-  color: #999;
+  background: #f3f5f4;
 }
 
-.loginBtn {
-  width: 100%;
-  padding: 0.75rem;
-  background: #ffc107;
-  color: #1a472f;
+.passwordRow {
+  position: relative;
+}
+
+.passwordRow input {
+  padding-right: 4.5rem;
+}
+
+.toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  min-width: 4.25rem;
   border: none;
-  border-radius: 4px;
-  font-size: 0.9rem;
+  border-radius: 12px;
+  background: none;
+  color: #1a6b45;
+  font: inherit;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
 }
 
-.loginBtn:hover:not(:disabled) {
-  background: #ffb300;
+.submit {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 0.5rem;
+  border: none;
+  border-radius: 12px;
+  background: #0f2a1e;
+  color: #fff;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
 }
 
-.loginBtn:disabled {
+.submit:hover:not(:disabled) {
+  background: #1a472f;
+}
+
+.submit:disabled {
   opacity: 0.7;
   cursor: not-allowed;
 }
 
-.footer {
-  margin-top: 1rem;
-  text-align: center;
+@media (max-width: 800px) {
+  .page {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .hero {
+    min-height: 230px;
+    padding: 1.25rem 1.5rem 2.75rem;
+    box-sizing: border-box;
+  }
+
+  .panel {
+    position: relative;
+    align-items: flex-start;
+    margin-top: -1.5rem;
+    border-radius: 24px 24px 0 0;
+    background: #fff;
+    padding-top: 2rem;
+  }
+
+  .logo {
+    display: none;
+  }
 }
-
-.createAccountLink {
-  background: none;
-  border: none;
-  color: #ffc107;
-  font-size: 0.8rem;
-  cursor: pointer;
-  transition: color 0.3s ease;
-  text-decoration: none;
-  font-weight: 500;
-}
-
-.createAccountLink:hover {
-  color: #ffb300;
-}
-
-
-
