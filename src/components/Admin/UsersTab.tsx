@@ -7,6 +7,7 @@ import styles from "./tabs.module.css";
 interface Props {
   users: UserRecord[];
   currentUserId?: string;
+  canManage: boolean;
   isMobile: boolean;
   onRole: (user: UserRecord, makeAdmin: boolean) => void;
   onDelete: (user: UserRecord) => void;
@@ -14,7 +15,7 @@ interface Props {
 
 const verificationClass = (verified: boolean) => (verified ? statusStyles.lc : statusStyles.vu);
 
-export default function UsersTab({ users, currentUserId, isMobile, onRole, onDelete }: Props) {
+export default function UsersTab({ users, currentUserId, canManage, isMobile, onRole, onDelete }: Props) {
   const [menuFor, setMenuFor] = useState<string | null>(null);
 
   // close the "more" menu when clicking anywhere else
@@ -51,8 +52,10 @@ export default function UsersTab({ users, currentUserId, isMobile, onRole, onDel
                 setMenuFor(null);
                 onDelete(user);
               }}
-              disabled={isYou}
-              title={isYou ? "You can't delete your own account" : undefined}
+              disabled={isYou || !canManage}
+              title={
+                !canManage ? "Only admins can delete users" : isYou ? "You can't delete your own account" : undefined
+              }
             >
               <i className="bi bi-trash3"></i>Delete user
             </button>
@@ -71,7 +74,7 @@ export default function UsersTab({ users, currentUserId, isMobile, onRole, onDel
             <div className={styles.mName}>
               <b className={styles.email}>{user.email || "hidden"}</b>
               <span className={styles.mUserLine}>
-                <span>{user.isAdmin ? "Admin" : "User"}</span>
+                <span>{user.isSuperAdmin ? "Admin" : "User"}</span>
                 <span>{user.verified ? "Verified" : "Pending"}</span>
               </span>
             </div>
@@ -83,7 +86,7 @@ export default function UsersTab({ users, currentUserId, isMobile, onRole, onDel
   }
 
   return (
-    <div className={styles.card}>
+    <div className={`${styles.card} ${styles.usersCard}`}>
       <div className={styles.userHead}>
         <span>User</span>
         <span>Role</span>
@@ -105,10 +108,12 @@ export default function UsersTab({ users, currentUserId, isMobile, onRole, onDel
             <span className={styles.roleWrap}>
               <select
                 className={styles.role}
-                value={user.isAdmin ? "admin" : "user"}
+                value={user.isSuperAdmin ? "admin" : "user"}
                 onChange={(e) => onRole(user, e.target.value === "admin")}
-                disabled={isYou}
-                title={isYou ? "You can't change your own role" : undefined}
+                disabled={isYou || !canManage}
+                title={
+                  !canManage ? "Only admins can change roles" : isYou ? "You can't change your own role" : undefined
+                }
                 aria-label={`Role of ${user.email}`}
               >
                 <option value="user">User</option>

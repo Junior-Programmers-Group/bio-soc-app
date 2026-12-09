@@ -40,7 +40,7 @@ interface InviteProps {
   onClose: () => void;
 }
 
-/** "Invite user": creates an account with a temporary password. */
+/** "Invite user": creates a user account with a temporary password. */
 export function InviteModal({ onCreated, onError, onClose }: InviteProps) {
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
@@ -77,7 +77,7 @@ export function InviteModal({ onCreated, onError, onClose }: InviteProps) {
           <label className={styles.field}>
             Temporary password
             <input type="text" className={styles.input} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="off" />
-            <span className={styles.helper}>At least 8 characters. Share it with them so they can sign in.</span>
+            <span className={styles.helper}>At least 8 characters. Share it with them. The account starts as a User: it can sign in and manage plants, but not other users.</span>
           </label>
         </div>
         <div className={modalStyles.footBar}>

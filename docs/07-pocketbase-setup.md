@@ -37,9 +37,12 @@ In each collection: **gear icon -> API Rules**. In PocketBase an **empty** rule 
 | :-- | :-- | :-- |
 | List/Search | `@request.auth.isAdmin = true \|\| id = @request.auth.id` | Admins see all users; others see only themselves |
 | View | `@request.auth.isAdmin = true \|\| id = @request.auth.id` | Same |
-| Create | *locked* (or empty if students may register) | Decide: does the site need public sign-up? It currently has none in the UI. |
-| Update | `@request.auth.isAdmin = true \|\| (id = @request.auth.id && @request.body.isAdmin:isset = false && @request.body.role:isset = false)` | Users can edit themselves but never their own `role` or `isAdmin` |
-| Delete | `@request.auth.isAdmin = true && id != @request.auth.id` | Admins can delete others, not themselves |
+| Create | `@request.auth.isSuperAdmin = true && @request.body.isSuperAdmin:isset = false` | Only Admins (superadmins) invite users. New accounts can sign in (the app sets `isAdmin`) but are never Admins |
+| Update | `@request.auth.isSuperAdmin = true \|\| (id = @request.auth.id && @request.body.isAdmin:isset = false && @request.body.isSuperAdmin:isset = false)` | Only Admins change roles; everyone else can edit only themselves, never their own flags |
+| Delete | `@request.auth.isSuperAdmin = true && id != @request.auth.id` | Only Admins delete users, never themselves |
+| Manage | `@request.auth.isSuperAdmin = true` | Only Admins reset other users' passwords or emails |
+
+**Two levels.** `isAdmin` lets someone sign in to the admin dashboard and manage plants and taxonomy; every invited account gets it. `isSuperAdmin` (a **boolean field you add to `users`**) marks an **Admin** in the Users tab: the only accounts that can invite users, change roles and delete users. Set `isSuperAdmin` on the first Admin by hand in the PocketBase admin, then manage the rest from the app.
 
 If the `users` collection has no `isAdmin` field, or the admin flag is stored under another name, use that name in every rule above.
 
