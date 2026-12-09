@@ -67,7 +67,7 @@ On a phone (or browser device mode at 360 px and 390 px wide), check Home, Disco
 | 4.11 | **Plants**: search by name and by code, and use the status dropdown (all nine IUCN categories). | The list narrows correctly. | |
 | 4.12 | Delete the test plant and confirm. | It disappears from the admin list and from Discover. | |
 | 4.13 | **Taxonomy**: create a test entry under a parent (try a genus). | A success message; a new genus appears in the New plant form. For a family, the **Date described** you type is saved. (Remove test entries in the PocketBase admin.) | |
-| 4.14 | **Users > Invite user**: create an account with a temporary password. | It appears in the list and can be used for 4.3. | |
+| 4.14 | As an **Admin**, **Users > Invite user**: create an account with a temporary password. Then sign in as that account. | The account appears as **User** and can sign in and manage plants. It has no **Invite user** button, its role dropdowns are greyed out and **Delete user** is disabled. | |
 | 4.15 | Look at your own row. | It shows "(you)"; its role and **Delete user** are disabled. | |
 | 4.16 | Make the test user an admin, remove it again, then delete the user. | A confirmation each time; changes stick after a refresh. | |
 | 4.17 | Log out (bottom of the sidebar). | Back to the login form. | |

@@ -4,7 +4,7 @@ import pb from "../../back-end/db";
 import type { Plant } from "../../types/plant";
 import type { UserRecord } from "../../services/userAdmin";
 import { deletePlant } from "../../services/plantAdmin";
-import { deleteUser, setUserAdmin } from "../../services/userAdmin";
+import { canManageUsers, deleteUser, setUserSuperAdmin } from "../../services/userAdmin";
 import { downloadPlantQRCode, generatePlantQRCode, printPlantQRCode } from "../../services/qrCodeService";
 import { errorMessage } from "../../services/errors";
 import { useIsMobile } from "../../hooks/useMediaQuery";
@@ -114,7 +114,7 @@ export default function AdminDashboard({ onLogout }: Props) {
     if (!roleChange) return;
     setBusy(true);
     try {
-      await setUserAdmin(roleChange.user.id, roleChange.makeAdmin);
+      await setUserSuperAdmin(roleChange.user.id, roleChange.makeAdmin);
       await data.reloadUsers();
       push("success", "Role changed", `${roleChange.user.email} is now ${roleChange.makeAdmin ? "an admin" : "a user"}.`);
     } catch (err) {
@@ -175,6 +175,7 @@ export default function AdminDashboard({ onLogout }: Props) {
     <UsersTab
       users={data.users}
       currentUserId={account?.id}
+      canManage={canManageUsers(account)}
       isMobile={isMobile}
       onRole={(user, makeAdmin) => setRoleChange({ user, makeAdmin })}
       onDelete={setDeletingUser}
@@ -222,10 +223,10 @@ export default function AdminDashboard({ onLogout }: Props) {
           title="Change role"
           message={
             roleChange.makeAdmin
-              ? `Make ${roleChange.user.email} an admin? They will be able to edit plants and manage users.`
-              : `Remove admin access from ${roleChange.user.email}?`
+              ? `Make ${roleChange.user.email} an admin? They will be able to invite users, change roles and delete users.`
+              : `Make ${roleChange.user.email} a user? They can still manage plants and taxonomy, but not other users.`
           }
-          confirmLabel={roleChange.makeAdmin ? "Make admin" : "Remove admin"}
+          confirmLabel={roleChange.makeAdmin ? "Make admin" : "Make user"}
           busy={busy}
           onConfirm={confirmRole}
           onClose={() => setRoleChange(null)}
@@ -246,7 +247,7 @@ export default function AdminDashboard({ onLogout }: Props) {
           onCreated={async (email) => {
             setInviting(false);
             await data.reloadUsers();
-            push("success", "User created", `${email} can now sign in.`);
+            push("success", "User created", `${email} was added as a User. They can sign in and manage plants now.`);
           }}
           onError={(message) => push("error", "Users", message)}
           onClose={() => setInviting(false)}
@@ -346,9 +347,11 @@ export default function AdminDashboard({ onLogout }: Props) {
             <span>{current.sub}</span>
           </div>
           {isUsers ? (
-            <button type="button" className={styles.headBtn} onClick={() => setInviting(true)}>
-              <i className="bi bi-person-plus"></i>Invite user
-            </button>
+            canManageUsers(account) && (
+              <button type="button" className={styles.headBtn} onClick={() => setInviting(true)}>
+                <i className="bi bi-person-plus"></i>Invite user
+              </button>
+            )
           ) : (
             <button type="button" className={styles.headBtn} onClick={openNew}>
               <i className="bi bi-plus-lg"></i>New plant
