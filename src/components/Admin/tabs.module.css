@@ -640,7 +640,7 @@
 .existingCols,
 .existingRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr) 76px;
   gap: 16px;
   padding: 12px 22px;
   align-items: center;
@@ -1086,14 +1086,27 @@
   cursor: not-allowed;
 }
 
+.mExistingText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.iconBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
 .mExisting {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 12px 14px;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 4px;
 }
 
 .mExisting b {
@@ -1132,4 +1145,13 @@
 .mUserLine span:last-child {
   color: var(--s-fg);
   font-weight: 500;
+}
+
+.mIconDanger {
+  color: var(--danger);
+}
+
+.mIcon:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }

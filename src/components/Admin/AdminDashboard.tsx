@@ -167,7 +167,10 @@ export default function AdminDashboard({ onLogout }: Props) {
     <TaxonomyTab
       taxonomy={data.taxonomy}
       isMobile={isMobile}
+      plants={data.plants}
       create={data.createTaxonomy}
+      update={data.updateTaxonomy}
+      remove={data.deleteTaxonomy}
       onCreated={data.reloadTaxonomy}
       notify={push}
     />
