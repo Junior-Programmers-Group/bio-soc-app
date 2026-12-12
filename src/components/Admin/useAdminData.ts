@@ -53,5 +53,7 @@ export function useAdminData() {
     reloadUsers,
     reloadTaxonomy,
     createTaxonomy: taxonomyApi.current.create,
+    updateTaxonomy: taxonomyApi.current.update,
+    deleteTaxonomy: taxonomyApi.current.remove,
   };
 }

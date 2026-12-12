@@ -52,6 +52,20 @@ export const useFetchTaxonomy = () => {
         clearPlantCache(); // filter lists and plant pages must pick up the new entry
     }
 
-    return { fetch, create };
+  const update = async (
+        category: string,
+        id: string,
+        fields: Record<string, string>
+    ) => {
+        await pb.collection(category).update(id, fields);
+        clearPlantCache();
+    }
+
+  const remove = async (category: string, id: string) => {
+        await pb.collection(category).delete(id);
+        clearPlantCache();
+    }
+
+    return { fetch, create, update, remove };
 }
 
