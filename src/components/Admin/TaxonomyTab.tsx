@@ -57,8 +57,14 @@ export default function TaxonomyTab({ taxonomy, isMobile, create, onCreated, not
   const setField = (field: keyof FormState, value: string) =>
     setForms((all) => ({ ...all, [rankKey]: { ...(all[rankKey] ?? EMPTY), [field]: value } }));
 
-  const valid = !!form.name.trim() && !!form.description.trim() && (!rank.parent || !!form.parentId);
   const rows = records(rankKey);
+  // Same name (ignoring case) under the same parent is already in the taxonomy: reuse it, no description needed.
+  const typedName = form.name.trim().toLowerCase();
+  const existing =
+    typedName && (!rank.parent || form.parentId)
+      ? rows.find((r) => r.name.trim().toLowerCase() === typedName && (!rank.parent || r[rank.parent] === form.parentId))
+      : undefined;
+  const valid = !!form.name.trim() && (!!existing || !!form.description.trim()) && (!rank.parent || !!form.parentId);
   const parentName = parentRank?.name.toLowerCase() ?? "";
   const parentRecords = parentRank ? records(parentRank.key) : [];
   const nameOf = (id: unknown) => parentRecords.find((r) => r.id === id)?.name || "—";
@@ -66,6 +72,10 @@ export default function TaxonomyTab({ taxonomy, isMobile, create, onCreated, not
   const submit = async () => {
     if (!valid) {
       return notify("error", rank.name, rank.parent ? `Select a ${parentName} and fill in Name and Description.` : "Fill in Name and Description.");
+    }
+    if (existing) {
+      setForms((all) => ({ ...all, [rankKey]: EMPTY }));
+      return notify("success", `${rank.name} already exists`, `${existing.name} is already in the classification, so nothing new was added.`);
     }
     setSaving(true);
     try {
@@ -123,7 +133,11 @@ export default function TaxonomyTab({ taxonomy, isMobile, create, onCreated, not
     </label>
   );
 
-  const descriptionField = (
+  const descriptionField = existing ? (
+    <p className={styles.hierarchyNote}>
+      {existing.name} already exists in the classification. It will be reused, so no description is needed.
+    </p>
+  ) : (
     <label className={styles.field}>
       <span>
         Description<span className={styles.req}> *</span>

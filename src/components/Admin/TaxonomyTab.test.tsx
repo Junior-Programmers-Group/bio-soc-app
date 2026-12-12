@@ -13,7 +13,7 @@ const taxonomy = {
   class: [],
   order: [],
   family: [{ id: "f1", name: "Fabaceae", description: "legumes", order: "o1" }],
-  genus: [],
+  genus: [{ id: "g1", name: "Dalbergia", description: "rosewoods", family: "f1" }],
 } as unknown as TaxonomyData;
 
 const setup = () => {
@@ -36,6 +36,16 @@ describe("taxonomy create", () => {
     await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
     expect(create).toHaveBeenCalledWith("genus", { name: "Pterocarpus", description: "A genus.", family: "f1" });
     await waitFor(() => expect(notify).toHaveBeenCalledWith("success", "Genus created", "Pterocarpus was added to the classification."));
+  });
+
+  it("hides the description and creates nothing when the name already exists under that parent", () => {
+    const { create, notify } = setup();
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "f1" } });
+    fireEvent.change(screen.getByPlaceholderText("e.g. Pterocarpus"), { target: { value: " dalbergia " } });
+    expect(screen.queryByPlaceholderText("A short description of this genus")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Create Genus" }));
+    expect(create).not.toHaveBeenCalled();
+    expect(notify).toHaveBeenCalledWith("success", "Genus already exists", "Dalbergia is already in the classification, so nothing new was added.");
   });
 
   it("adds the optional date for a Domain", async () => {
