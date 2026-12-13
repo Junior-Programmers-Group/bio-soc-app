@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
+import Wordmark from "./Wordmark";
 import styles from "./SiteHeader.module.css";
 
 interface Props {
@@ -13,8 +14,8 @@ export default function SiteHeader({ active }: Props) {
   return (
     <header className={styles.header}>
       <Link to="/" className={styles.brand}>
-        <img src="/logo-biosoc.png" alt="BioSoc" className={styles.logo} />
-        <span className={styles.name}>NDDU Flora</span>
+        <img src="/logo-flora-dark.png" alt="NDDU Flora" className={styles.logo} />
+        <Wordmark />
       </Link>
       <div className={styles.right}>
         <nav className={styles.nav}>

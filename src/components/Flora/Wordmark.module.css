@@ -1,0 +1,47 @@
+.mark {
+  /* In the logo the small line is as wide as FLORA, so both come from one size. */
+  --size: 2.4rem;
+  display: inline-flex;
+  flex-direction: column;
+  gap: calc(var(--size) * 0.1);
+  line-height: 1;
+  font-family: "Montserrat", var(--font-sans);
+  white-space: nowrap;
+}
+
+.name {
+  /* a touch under --size and pulled left by the F's own side margin, so FLORA lines up
+     edge to edge with the small line under it, as in the logo */
+  font-size: calc(var(--size) * 0.98);
+  margin-left: -0.05em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.sub {
+  font-size: calc(var(--size) * 0.2);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.sm .name {
+  font-size: 21px;
+}
+
+.sm .sub {
+  font-size: 6.5px;
+  letter-spacing: 0.02em;
+}
+
+.lg {
+  gap: 6px;
+}
+
+.lg .name {
+  font-size: clamp(2.6rem, 5vw, 3.6rem);
+}
+
+.lg .sub {
+  font-size: clamp(0.6rem, 1vw, 0.75rem);
+}

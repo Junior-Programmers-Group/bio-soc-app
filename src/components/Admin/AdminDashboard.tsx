@@ -19,6 +19,7 @@ import Toasts from "./Toasts";
 import { useToasts } from "./useToasts";
 import { useAdminData } from "./useAdminData";
 import styles from "./AdminDashboard.module.css";
+import Wordmark from "../Flora/Wordmark";
 
 type Tab = "overview" | "plants" | "taxonomy" | "users";
 
@@ -317,10 +318,7 @@ export default function AdminDashboard({ onLogout }: Props) {
       <aside className={styles.sidebar}>
         <div className={styles.brand}>
           <img src="/logo-biosoc.png" alt="BioSoc" />
-          <div>
-            <span className={styles.brandName}>Flora</span>
-            <span className={styles.brandSub}>Admin console</span>
-          </div>
+          <Wordmark subtitle="Admin console" />
         </div>
         <nav className={styles.nav}>
           {TABS.map((t) => (

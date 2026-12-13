@@ -42,16 +42,7 @@
   line-height: 1.15;
 }
 
-.brandName {
-  font-family: var(--font-serif);
-  font-size: 20px;
-  font-weight: 600;
-}
 
-.brandSub {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.65);
-}
 
 .nav {
   display: flex;
