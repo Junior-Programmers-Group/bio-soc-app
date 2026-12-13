@@ -28,6 +28,19 @@ export interface SpeciesRecord {
   botanicalAbbreviation?: string;
   year?: number;
   conservationStatus?: string;
+  /** Tree, Shrub or Herbaceous. Empty when not recorded. */
+  growthHabit?: string;
+  /** Global status as an IUCN code (EX, EW, CR, EN, VU, NT, LC, DD, NE). Empty when not recorded. */
+  iucnCategory?: string;
+  /** National status as a DENR code (CR, EN, VU, OTS, OWS). Empty when not recorded. */
+  denrClassification?: string;
+  /** Year of the IUCN assessment. Stored like `year`, so it can arrive as text. */
+  iucnYear?: number | string;
+  iucnUrl?: string;
+  /** DENR Administrative Order, e.g. "DAO 2017-11". */
+  denrDao?: string;
+  /** Page, annex, section or entry in that order. */
+  denrListing?: string;
   notes?: string;
   /** File name of the main image. */
   field?: string;

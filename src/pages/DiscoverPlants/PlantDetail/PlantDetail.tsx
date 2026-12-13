@@ -6,7 +6,9 @@ import type { Plant } from "../../../types/plant";
 import type { SectionPhoto } from "../../../types/records";
 import { fetchPlantById } from "../../../services/plantService";
 import { errorMessage } from "../../../services/errors";
-import { statusOf } from "../../../lib/status";
+import ConservationBlocks from "./ConservationBlocks";
+import { habitOf } from "../../../lib/growthHabit";
+import { describedBy } from "../../../lib/format";
 import { useIsMobile } from "../../../hooks/useMediaQuery";
 import SectionGallery from "./SectionGallery";
 import PhotoViewer from "./PhotoViewer";
@@ -140,8 +142,7 @@ export default function PlantDetail() {
     );
   }
 
-  const status = statusOf(plant.conservationStatus);
-  const described = [plant.author, plant.year].filter(Boolean).join(", ");
+  const described = describedBy(plant);
   const eyebrow = [plant.code, plant.family].filter(Boolean).join(" · ");
   const alsoCalled = (plant.aliases ?? []).join(", ");
 
@@ -162,6 +163,7 @@ export default function PlantDetail() {
     { k: "Family", v: plant.family || "-" },
     { k: "Genus", v: plant.genus || "-", italic: true },
     { k: "Described", v: described || "-" },
+    { k: "Growth habit", v: habitOf(plant.growthHabit) || "-" },
   ];
 
   const ladder: Array<{ rank: string; name: string; italic?: boolean }> = [
@@ -219,10 +221,6 @@ export default function PlantDetail() {
               {plant.scientificName}
               {plant.botanicalAbbreviation && <span className={styles.abbr}> {plant.botanicalAbbreviation}</span>}
             </span>
-            <span className={`${styles.mobileBadge} ${status.className}`}>
-              <span className={styles.dot6}></span>
-              {status.label}
-            </span>
           </div>
 
           <div className={styles.mobileFacts}>
@@ -233,6 +231,8 @@ export default function PlantDetail() {
               </div>
             ))}
           </div>
+
+          <ConservationBlocks plant={plant} />
 
           <div className={styles.accordion}>
             {sections.map((section, i) => {
@@ -301,14 +301,9 @@ export default function PlantDetail() {
                 <span className={`${styles.factValue} ${fact.italic ? styles.italic : ""}`}>{fact.v}</span>
               </div>
             ))}
-            <div className={styles.fact}>
-              <span className={styles.factKey}>Conservation</span>
-              <span className={`${styles.badge} ${status.className}`}>
-                <span className={styles.dot7}></span>
-                {status.label}
-              </span>
-            </div>
           </div>
+
+          <ConservationBlocks plant={plant} />
 
           <div className={styles.actions}>
             <button type="button" className={styles.shareBtn} onClick={share}>

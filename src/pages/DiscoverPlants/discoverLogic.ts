@@ -1,9 +1,13 @@
 import type { Plant } from "../../types/plant";
 import { startsAWord } from "../../lib/search";
-import { statusOf, STATUS_OPTIONS, type StatusKey } from "../../lib/status";
+import { denrStatus, plantStatus, STATUS_OPTIONS, type DenrKey, type StatusKey } from "../../lib/status";
+import { DENR_CLASSIFICATIONS } from "../../lib/conservation";
+import { GROWTH_HABITS, habitOf, type GrowthHabit } from "../../lib/growthHabit";
 
 export type SearchMode = "all" | "name" | "sci";
 export type StatusFilter = "All" | Exclude<StatusKey, "OTHER">;
+export type NationalFilter = "All" | DenrKey;
+export type HabitFilter = "All" | GrowthHabit;
 export type RankKey = "kingdom" | "phylum" | "class" | "order" | "family" | "genus";
 export type Taxonomy = Partial<Record<RankKey, string>>;
 
@@ -90,26 +94,66 @@ export interface StatusRow {
 /** "Any status" and every IUCN category, counted within the current query and ranks. */
 export const buildStatusRows = (searched: Plant[], taxonomy: Taxonomy): StatusRow[] => {
   const pool = searched.filter((p) => fitsTaxonomy(p, taxonomy));
-  const countOf = (key: StatusKey) => pool.filter((p) => statusOf(p.conservationStatus).key === key).length;
+  const countOf = (key: StatusKey) => pool.filter((p) => plantStatus(p).key === key).length;
   return [
     { key: "All", label: "Any status", count: pool.length },
     ...STATUS_OPTIONS.map((s) => ({ key: s.key, label: s.label, count: countOf(s.key) })),
   ];
 };
 
-/** The plants to show: search, ranks and status applied, sorted by common name. */
+export interface NationalRow {
+  key: NationalFilter;
+  label: string;
+  count: number;
+}
+
+/** "Any status" and each DENR classification, counted within the current query and ranks. "Not recorded" is listed only when some plant has none. */
+export const buildNationalRows = (searched: Plant[], taxonomy: Taxonomy): NationalRow[] => {
+  const pool = searched.filter((p) => fitsTaxonomy(p, taxonomy));
+  const countOf = (key: DenrKey) => pool.filter((p) => denrStatus(p).key === key).length;
+  return [
+    { key: "All", label: "Any status", count: pool.length },
+    ...DENR_CLASSIFICATIONS.map((c) => ({ key: c.code as NationalFilter, label: c.label, count: countOf(c.code) })),
+    ...(countOf("NONE") ? [{ key: "NONE" as const, label: "Not recorded", count: countOf("NONE") }] : []),
+  ];
+};
+
+export interface HabitRow {
+  key: HabitFilter;
+  label: string;
+  count: number;
+}
+
+/** "Any habit" and each growth habit, counted within the current query and ranks. */
+export const buildHabitRows = (searched: Plant[], taxonomy: Taxonomy): HabitRow[] => {
+  const pool = searched.filter((p) => fitsTaxonomy(p, taxonomy));
+  return [
+    { key: "All", label: "Any habit", count: pool.length },
+    ...GROWTH_HABITS.map((habit) => ({
+      key: habit,
+      label: habit,
+      count: pool.filter((p) => habitOf(p.growthHabit) === habit).length,
+    })),
+  ];
+};
+
+/** The plants to show: search, ranks, status and growth habit applied, sorted by common name. */
 export const visiblePlants = (
   plants: Plant[],
   query: string,
   mode: SearchMode,
   taxonomy: Taxonomy,
   status: StatusFilter,
-  sort: "az" | "za"
+  sort: "az" | "za",
+  habit: HabitFilter = "All",
+  national: NationalFilter = "All"
 ): Plant[] =>
   plants
     .filter((p) => matchesQuery(p, query, mode))
     .filter((p) => fitsTaxonomy(p, taxonomy))
-    .filter((p) => status === "All" || statusOf(p.conservationStatus).key === status)
+    .filter((p) => status === "All" || plantStatus(p).key === status)
+    .filter((p) => habit === "All" || habitOf(p.growthHabit) === habit)
+    .filter((p) => national === "All" || denrStatus(p).key === national)
     .sort((a, b) =>
       sort === "az" ? a.commonName.localeCompare(b.commonName) : b.commonName.localeCompare(a.commonName)
     );

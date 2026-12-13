@@ -20,6 +20,12 @@ const taxonomy = {
   ],
 } as unknown as TaxonomyData;
 
+/** Open the parent drop-down of the Genus form and pick Fabaceae. */
+const chooseFamily = () => {
+  fireEvent.click(screen.getByRole("button", { name: /Select family/ }));
+  fireEvent.click(screen.getByRole("option", { name: "Fabaceae" }));
+};
+
 const setup = () => {
   const create = vi.fn().mockResolvedValue(undefined);
   const update = vi.fn().mockResolvedValue(undefined);
@@ -35,7 +41,7 @@ describe("taxonomy create", () => {
   it("posts name, description and the parent id to the rank's own collection", async () => {
     const { create, notify } = setup();
     // Genus is selected first, and belongs to a family
-    fireEvent.change(screen.getByRole("combobox"), { target: { value: "f1" } });
+    chooseFamily();
     fireEvent.change(screen.getByPlaceholderText("e.g. Pterocarpus"), { target: { value: "  Pterocarpus " } });
     fireEvent.change(screen.getByPlaceholderText("A short description of this genus"), { target: { value: " A genus. " } });
     fireEvent.click(screen.getByRole("button", { name: "Create Genus" }));
@@ -47,12 +53,20 @@ describe("taxonomy create", () => {
 
   it("hides the description and creates nothing when the name already exists under that parent", () => {
     const { create, notify } = setup();
-    fireEvent.change(screen.getByRole("combobox"), { target: { value: "f1" } });
+    chooseFamily();
     fireEvent.change(screen.getByPlaceholderText("e.g. Pterocarpus"), { target: { value: " dalbergia " } });
     expect(screen.queryByPlaceholderText("A short description of this genus")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Create Genus" }));
     expect(create).not.toHaveBeenCalled();
     expect(notify).toHaveBeenCalledWith("success", "Genus already exists", "Dalbergia is already in the classification, so nothing new was added.");
+  });
+
+  it("creates a domain with no description", async () => {
+    const { create } = setup();
+    fireEvent.click(screen.getByRole("button", { name: /Domain/ }));
+    fireEvent.change(screen.getByPlaceholderText("e.g. Eukarya"), { target: { value: "Bacteria" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create Domain" }));
+    await waitFor(() => expect(create).toHaveBeenCalledWith("domain", { name: "Bacteria", description: "" }));
   });
 
   it("adds the optional date for a Domain", async () => {
@@ -70,7 +84,7 @@ describe("taxonomy create", () => {
     const { create, notify } = setup();
     fireEvent.click(screen.getByRole("button", { name: "Create Genus" }));
     expect(create).not.toHaveBeenCalled();
-    expect(notify).toHaveBeenCalledWith("error", "Genus", "Select a family and fill in Name and Description.");
+    expect(notify).toHaveBeenCalledWith("error", "Genus", "Select a family and fill in the Name.");
   });
 
   it("shows the server's message when the create fails", async () => {

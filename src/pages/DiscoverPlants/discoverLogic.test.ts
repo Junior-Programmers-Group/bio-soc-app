@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Plant } from "../../types/plant";
 import {
+  buildHabitRows,
+  buildNationalRows,
   buildRankFilters,
   buildStatusRows,
   chooseRank,
@@ -18,7 +20,7 @@ const plant = (over: Partial<Plant>): Plant => ({
   order: "Fabales",
   family: "Fabaceae",
   genus: "Genus",
-  conservationStatus: "Least Concern",
+  iucnCategory: "LC",
   aliases: [],
   ...over,
 });
@@ -28,7 +30,7 @@ const narra = plant({
   commonName: "Narra",
   scientificName: "Pterocarpus indicus",
   genus: "Pterocarpus",
-  conservationStatus: "Vulnerable",
+  iucnCategory: "VU",
   aliases: ["Philippine rosewood"],
 });
 const mahogany = plant({
@@ -38,7 +40,7 @@ const mahogany = plant({
   order: "Sapindales",
   family: "Meliaceae",
   genus: "Swietenia",
-  conservationStatus: "Vulnerable",
+  iucnCategory: "VU",
 });
 const papaya = plant({
   id: "3",
@@ -47,7 +49,7 @@ const papaya = plant({
   order: "Brassicales",
   family: "Caricaceae",
   genus: "Carica",
-  conservationStatus: "Data Deficient (DD)",
+  iucnCategory: "DD",
 });
 const all = [narra, mahogany, papaya];
 
@@ -106,5 +108,51 @@ describe("visiblePlants", () => {
     expect(vulnerable).toEqual(["Mahogany", "Narra"]);
     const reversed = visiblePlants(all, "", "all", {}, "All", "za").map((p) => p.commonName);
     expect(reversed).toEqual(["Papaya", "Narra", "Mahogany"]);
+  });
+
+  it("filters by growth habit and ignores plants with none recorded", () => {
+    const withHabit = [
+      { ...narra, growthHabit: "Tree" },
+      { ...mahogany, growthHabit: "tree" },
+      { ...papaya, growthHabit: "" },
+    ];
+    expect(visiblePlants(withHabit, "", "all", {}, "All", "az", "Tree").map((p) => p.commonName)).toEqual(["Mahogany", "Narra"]);
+    expect(visiblePlants(withHabit, "", "all", {}, "All", "az", "Shrub")).toEqual([]);
+    expect(visiblePlants(withHabit, "", "all", {}, "All", "az")).toHaveLength(3);
+  });
+});
+
+describe("buildHabitRows", () => {
+  it("counts each habit within the current search", () => {
+    const rows = buildHabitRows([{ ...narra, growthHabit: "Tree" }, { ...papaya, growthHabit: "Shrub" }, mahogany], {});
+    expect(rows.map((r) => [r.key, r.count])).toEqual([
+      ["All", 3],
+      ["Tree", 1],
+      ["Shrub", 1],
+      ["Herbaceous", 0],
+    ]);
+  });
+});
+
+describe("national status", () => {
+  const withDenr = [
+    { ...narra, denrClassification: "VU" },
+    { ...mahogany, denrClassification: "OTS" },
+    { ...papaya },
+  ];
+
+  it("filters by DENR classification, independent of the IUCN status", () => {
+    // narra and mahogany are both IUCN VU, but only narra is DENR VU
+    expect(visiblePlants(withDenr, "", "all", {}, "VU", "az", "All", "VU").map((p) => p.commonName)).toEqual(["Narra"]);
+    expect(visiblePlants(withDenr, "", "all", {}, "All", "az", "All", "NONE").map((p) => p.commonName)).toEqual(["Papaya"]);
+    expect(visiblePlants(withDenr, "", "all", {}, "All", "az")).toHaveLength(3);
+  });
+
+  it("counts each classification and lists Not recorded only when some plant has none", () => {
+    const rows = buildNationalRows(withDenr, {});
+    expect(rows.map((r) => [r.key, r.count])).toEqual([
+      ["All", 3], ["CR", 0], ["EN", 0], ["VU", 1], ["OTS", 1], ["OWS", 0], ["NONE", 1],
+    ]);
+    expect(buildNationalRows([withDenr[0]], {}).some((r) => r.key === "NONE")).toBe(false);
   });
 });

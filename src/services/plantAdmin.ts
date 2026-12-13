@@ -8,6 +8,7 @@ import {
 } from "../types/records";
 import { clearPlantCache } from "./plantService";
 import { errorMessage } from "./errors";
+import { denrOf, iucnOf, iucnYearOf } from "../lib/conservation";
 
 /** A species row joined with its `details` row. */
 export interface PlantRecord extends SpeciesRecord, Partial<PlantDetailsInput> {}
@@ -24,6 +25,14 @@ export interface PlantInput extends Partial<PlantDetailsInput> {
   botanicalAbbreviation?: string;
   year?: number | string;
   conservationStatus?: string;
+  growthHabit?: string;
+  /** Left out of the save when undefined, so a form that does not show it cannot wipe it. */
+  iucnCategory?: string;
+  denrClassification?: string;
+  iucnYear?: number | string;
+  iucnUrl?: string;
+  denrDao?: string;
+  denrListing?: string;
   notes?: string;
 }
 
@@ -43,16 +52,26 @@ const speciesBody = (data: PlantInput, imageFile?: File): FormData | Record<stri
     author: (data.author ?? "").trim(),
     botanicalAbbreviation: (data.botanicalAbbreviation ?? "").trim(),
     conservationStatus: (data.conservationStatus ?? "").trim(),
+    growthHabit: (data.growthHabit ?? "").trim(),
     notes: (data.notes ?? "").trim(),
   };
   const year = data.year ? Number(data.year) : null;
+  // Sent only when given, so saving never clears a value the form did not load
+  const conservation = {
+    ...(data.iucnCategory !== undefined && { iucnCategory: iucnOf(data.iucnCategory) }),
+    ...(data.denrClassification !== undefined && { denrClassification: denrOf(data.denrClassification) }),
+    ...(data.iucnYear !== undefined && { iucnYear: iucnYearOf(data.iucnYear) ?? "" }),
+    ...(data.iucnUrl !== undefined && { iucnUrl: data.iucnUrl.trim() }),
+    ...(data.denrDao !== undefined && { denrDao: data.denrDao.trim() }),
+    ...(data.denrListing !== undefined && { denrListing: data.denrListing.trim() }),
+  };
   // The code is sent only when given (new plants), so editing never renumbers a tagged plant
-  const withCode = data.code ? { ...fields, code: data.code } : fields;
+  const withCode = { ...fields, ...conservation, ...(data.code && { code: data.code }) };
 
   if (!imageFile) return { ...withCode, year };
 
   const form = new FormData();
-  Object.entries(withCode).forEach(([key, value]) => form.append(key, value));
+  Object.entries(withCode).forEach(([key, value]) => form.append(key, String(value)));
   if (year) form.append("year", String(year));
   form.append("field", imageFile, imageFile.name);
   return form;

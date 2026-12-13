@@ -26,6 +26,7 @@
 }
 
 .button i {
+  flex: none;
   font-size: 12px;
   color: var(--subtle);
 }
@@ -80,8 +81,18 @@
   min-width: 0;
 }
 
+/* in the closed button a long name wraps inside the box; in the open list it stays on one line */
+.button .label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .option .label {
   white-space: nowrap;
+}
+
+.button .count {
+  flex: none;
 }
 
 .option .count {

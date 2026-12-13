@@ -3,7 +3,9 @@ import { SECTION_KEYS, type DetailsRecord, type SpeciesRecord, type TaxonRecord 
 import pb from "../back-end/db";
 import { getSpeciesImageUrl } from "./imageUrl";
 import { isNotFound } from "./errors";
+import { fetchAllPages } from "./fetchAll";
 import { splitCommonNames } from "../lib/format";
+import { denrOf, iucnOf, iucnYearOf } from "../lib/conservation";
 
 // ---------------------------------------------------------------------------
 // Cache (5 minutes). Admin changes call clearPlantCache() so edits show at once.
@@ -150,6 +152,13 @@ const toPlant = (
     botanicalAbbreviation: record.botanicalAbbreviation || "",
     year: record.year || undefined,
     conservationStatus: record.conservationStatus || "",
+    growthHabit: record.growthHabit || "",
+    iucnCategory: iucnOf(record.iucnCategory),
+    denrClassification: denrOf(record.denrClassification),
+    iucnYear: iucnYearOf(record.iucnYear) ?? undefined,
+    iucnUrl: (record.iucnUrl || "").trim(),
+    denrDao: (record.denrDao || "").trim(),
+    denrListing: (record.denrListing || "").trim(),
     notes: record.notes || "",
     field: record.field || "",
     domain: taxonomy.domain || "",
@@ -171,12 +180,12 @@ export const fetchPlants = async (): Promise<Plant[]> => {
   const cached = getCached<Plant[]>("allPlants");
   if (cached) return cached;
 
+  // Small pages: the web server cuts replies over ~32 KB, and an expanded species row is ~8 KB
   const [records, detailRows, domainNames] = await Promise.all([
-    pb.collection("species").getFullList<SpeciesRecord>({
-      expand: SPECIES_EXPAND,
-      requestKey: null,
-    }),
-    pb.collection("details").getFullList<DetailsRecord>({ requestKey: null }),
+    fetchAllPages((page) =>
+      pb.collection("species").getList<SpeciesRecord>(page, 3, { expand: SPECIES_EXPAND, requestKey: null })
+    ),
+    fetchAllPages((page) => pb.collection("details").getList<DetailsRecord>(page, 10, { requestKey: null })),
     fetchDomainNames(),
   ]);
 

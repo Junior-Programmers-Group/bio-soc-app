@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import StatusSummary from "./StatusSummary";
 
-const narra = { id: "1", commonName: "Narra", scientificName: "", conservationStatus: "Vulnerable " };
+const narra = { id: "1", commonName: "Narra", scientificName: "", iucnCategory: "VU" };
 
 describe("StatusSummary", () => {
   it("counts each category and opens only those with plants", () => {

@@ -16,11 +16,15 @@ import { errorMessage } from "../../services/errors";
 import { STATUS_OPTIONS } from "../../lib/status";
 import { useIsMobile } from "../../hooks/useMediaQuery";
 import {
+  buildHabitRows,
+  buildNationalRows,
   buildRankFilters,
   buildStatusRows,
   chooseRank,
   matchesQuery,
   visiblePlants,
+  type HabitFilter,
+  type NationalFilter,
   type RankKey,
   type SearchMode,
   type StatusFilter,
@@ -41,6 +45,8 @@ export default function DiscoverPlants() {
   const [mode, setMode] = useState<SearchMode>("all");
   const [taxonomy, setTaxonomy] = useState<Taxonomy>({});
   const [status, setStatus] = useState<StatusFilter>("All");
+  const [habit, setHabit] = useState<HabitFilter>("All");
+  const [national, setNational] = useState<NationalFilter>("All");
   const [moreOpen, setMoreOpen] = useState(false);
   const [sort, setSort] = useState<"az" | "za">("az");
   const [view, setView] = useState<"grid" | "list">("grid");
@@ -75,9 +81,11 @@ export default function DiscoverPlants() {
   const searched = useMemo(() => plants.filter((p) => matchesQuery(p, query, mode)), [plants, query, mode]);
   const rankFilters = useMemo(() => buildRankFilters(searched, taxonomy), [searched, taxonomy]);
   const statusRows = useMemo(() => buildStatusRows(searched, taxonomy), [searched, taxonomy]);
+  const habitRows = useMemo(() => buildHabitRows(searched, taxonomy), [searched, taxonomy]);
+  const nationalRows = useMemo(() => buildNationalRows(searched, taxonomy), [searched, taxonomy]);
   const items = useMemo(
-    () => visiblePlants(plants, query, mode, taxonomy, status, sort),
-    [plants, query, mode, taxonomy, status, sort]
+    () => visiblePlants(plants, query, mode, taxonomy, status, sort, habit, national),
+    [plants, query, mode, taxonomy, status, sort, habit, national]
   );
 
   const onRank = (key: RankKey, value: string) => {
@@ -91,12 +99,22 @@ export default function DiscoverPlants() {
     ...(status !== "All"
       ? [
           {
-            rank: "Status",
+            rank: "Global status",
             value: STATUS_OPTIONS.find((s) => s.key === status)?.label ?? status,
             remove: () => setStatus("All"),
           },
         ]
       : []),
+    ...(national !== "All"
+      ? [
+          {
+            rank: "National status",
+            value: nationalRows.find((r) => r.key === national)?.label ?? national,
+            remove: () => setNational("All"),
+          },
+        ]
+      : []),
+    ...(habit !== "All" ? [{ rank: "Growth habit", value: habit, remove: () => setHabit("All") }] : []),
   ];
   const hasFilter = chips.length > 0;
   const countWord = items.length === 1 ? "plant" : "plants";
@@ -104,11 +122,15 @@ export default function DiscoverPlants() {
   const clearFilters = () => {
     setTaxonomy({});
     setStatus("All");
+    setHabit("All");
+    setNational("All");
   };
   const clearAll = () => {
     setQuery("");
     setTaxonomy({});
     setStatus("All");
+    setHabit("All");
+    setNational("All");
     setMode("all");
   };
   const toggleSort = () => setSort((s) => (s === "az" ? "za" : "az"));
@@ -119,6 +141,12 @@ export default function DiscoverPlants() {
     statusRows,
     status,
     onStatus: setStatus,
+    nationalRows,
+    national,
+    onNational: setNational,
+    habitRows,
+    habit,
+    onHabit: setHabit,
     onRank,
     onClear: clearFilters,
     hasFilter,

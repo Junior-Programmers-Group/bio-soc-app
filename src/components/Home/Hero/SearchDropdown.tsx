@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Plant } from "../../../types/plant";
-import { statusOf } from "../../../lib/status";
+import { plantStatus } from "../../../lib/status";
 import PlantPhoto from "../../Flora/PlantPhoto";
 import { wordStart } from "../../../lib/search";
 import styles from "./SearchDropdown.module.css";
@@ -103,7 +103,7 @@ export default function SearchDropdown({ results, total, loading, query, isOpen,
         <>
           <div className={styles.list} role="listbox" aria-label="Plant suggestions" ref={listRef}>
             {results.map((plant, index) => {
-              const status = statusOf(plant.conservationStatus);
+              const status = plantStatus(plant);
               // when the match is not in the name shown, say where it is
               const inName = wordStart(plant.commonName, trimmed) !== -1 || wordStart(plant.scientificName, trimmed) !== -1;
               const alias = inName ? undefined : (plant.aliases ?? []).find((name) => wordStart(name, trimmed) !== -1);

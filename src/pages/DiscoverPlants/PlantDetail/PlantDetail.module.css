@@ -8,20 +8,6 @@
   color: var(--subtle);
 }
 
-.dot6 {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--s-dot);
-}
-
-.dot7 {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--s-dot);
-}
-
 /* loading / error / not found */
 
 .state {
@@ -179,19 +165,6 @@
 
 .factValue {
   font-weight: 500;
-}
-
-.badge {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--s-bg);
-  color: var(--s-fg);
 }
 
 .actions {
@@ -403,20 +376,6 @@
   font-style: italic;
   font-size: 18px;
   color: var(--muted);
-}
-
-.mobileBadge {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--s-bg);
-  color: var(--s-fg);
-  margin-top: 6px;
 }
 
 .mobileFacts {

@@ -1,4 +1,5 @@
 import styles from "./status.module.css";
+import { DENR_CLASSIFICATIONS, IUCN_CATEGORIES, type DenrCode } from "./conservation";
 
 export type StatusKey = "LC" | "NT" | "VU" | "EN" | "CR" | "EW" | "EX" | "DD" | "NE" | "OTHER";
 
@@ -72,4 +73,33 @@ export const statusOf = (text?: string): StatusInfo => {
   }
   const label = value.replace(/\s*\(.*\)\s*$/, "").trim() || "Not recorded";
   return { key: "OTHER", label, short: shortFor(value || label), className: classFor.OTHER };
+};
+
+/**
+ * The global (IUCN) status of a plant, from its `iucnCategory` code. A plant with no
+ * code gets the neutral "Not recorded" badge, which is not the same as the category NE.
+ */
+export const plantStatus = (plant: { iucnCategory?: string }): StatusInfo =>
+  statusOf(IUCN_CATEGORIES.find((c) => c.code === plant.iucnCategory)?.label);
+
+export type DenrKey = DenrCode | "NONE";
+
+export interface DenrStatusInfo {
+  key: DenrKey;
+  label: string;
+  /** Short code, e.g. "OTS"; "-" when not recorded. */
+  short: string;
+  /** Same colours as IUCN for CR, EN and VU; the other two classes and "not recorded" stay neutral. */
+  className: string;
+}
+
+/**
+ * The national (DENR) status of a plant, from its `denrClassification` code. A plant
+ * with no code gets the neutral "Not recorded" badge. It is read on its own and never
+ * worked out from the IUCN category.
+ */
+export const denrStatus = (plant: { denrClassification?: string }): DenrStatusInfo => {
+  const known = DENR_CLASSIFICATIONS.find((c) => c.code === plant.denrClassification);
+  if (!known) return { key: "NONE", label: "Not recorded", short: "-", className: classFor.OTHER };
+  return { key: known.code, label: known.label, short: known.code, className: statusOf(known.label).className };
 };

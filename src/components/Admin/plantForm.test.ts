@@ -33,6 +33,57 @@ describe("formFromPlant", () => {
   });
 });
 
+describe("growth habit", () => {
+  it("is kept when editing and sent when saving", () => {
+    const form = formFromPlant(plant({ growthHabit: "Shrub" }));
+    expect(form.growthHabit).toBe("Shrub");
+    expect(payloadFromForm(form).growthHabit).toBe("Shrub");
+  });
+
+  it("starts empty for a new plant and drops unknown text", () => {
+    expect(EMPTY_FORM.growthHabit).toBe("");
+    expect(formFromPlant(plant({ growthHabit: "Vine" })).growthHabit).toBe("");
+  });
+});
+
+describe("global and national status", () => {
+  it("are carried through editing so saving does not lose them", () => {
+    const form = formFromPlant(plant({ iucnCategory: "NT", denrClassification: "OTS" }));
+    expect(form.iucnCategory).toBe("NT");
+    expect(form.denrClassification).toBe("OTS");
+    const payload = payloadFromForm(form);
+    expect(payload.iucnCategory).toBe("NT");
+    expect(payload.denrClassification).toBe("OTS");
+  });
+
+  it("do not copy into each other or from the old status", () => {
+    const form = formFromPlant(plant({ conservationStatus: "Vulnerable", iucnCategory: "LC" }));
+    expect(form.iucnCategory).toBe("LC");
+    expect(form.denrClassification).toBe("");
+  });
+});
+
+describe("IUCN assessment and DAO references", () => {
+  it("are carried through editing", () => {
+    const form = formFromPlant(plant({ iucnYear: 2020, iucnUrl: "https://x.org/a", denrDao: "DAO 2017-11", denrListing: "Annex A, entry 12" }));
+    expect(form).toMatchObject({ iucnYear: "2020", iucnUrl: "https://x.org/a", denrDao: "DAO 2017-11", denrListing: "Annex A, entry 12" });
+    expect(payloadFromForm(form)).toMatchObject({ iucnYear: "2020", denrDao: "DAO 2017-11" });
+  });
+
+  it("start empty, with no year filled in", () => {
+    const form = formFromPlant(plant({}));
+    expect([form.iucnYear, form.iucnUrl, form.denrDao, form.denrListing]).toEqual(["", "", "", ""]);
+  });
+
+  it("are optional, but a bad year or link blocks saving", () => {
+    const ok = { ...EMPTY_FORM, commonName: "Narra", genus: "g1" };
+    expect(validatePlantForm(ok, false)).toBe("");
+    expect(validatePlantForm({ ...ok, iucnYear: "1800" }, false)).toMatch(/assessment year/);
+    expect(validatePlantForm({ ...ok, iucnUrl: "not a link" }, false)).toMatch(/web address/);
+    expect(validatePlantForm({ ...ok, iucnYear: "2020", iucnUrl: "https://x.org" }, false)).toBe("");
+  });
+});
+
 describe("payloadFromForm", () => {
   it("sends the year as a number and the code only when given", () => {
     const payload = payloadFromForm({ ...EMPTY_FORM, commonName: "Narra", year: "1753" }, "NDDU-0012");

@@ -21,6 +21,13 @@ export interface Plant {
   botanicalAbbreviation?: string;  // Shown beside the scientific name
   year?: number;  // Year of scientific description
   conservationStatus?: string;  // Conservation status
+  growthHabit?: string;  // Tree, Shrub or Herbaceous
+  iucnCategory?: string;  // Global status: IUCN code, e.g. "LC". Empty = not recorded
+  denrClassification?: string;  // National status: DENR code, e.g. "OWS". Empty = not recorded
+  iucnYear?: number;  // Year of the IUCN assessment. Unset = not recorded
+  iucnUrl?: string;  // Link to the IUCN assessment
+  denrDao?: string;  // DENR Administrative Order the classification comes from, e.g. "DAO 2017-11"
+  denrListing?: string;  // Page, annex, section or entry in that order
   notes?: string;  // Additional notes
   field?: string;  // Alternative image field
   

@@ -1,0 +1,144 @@
+.root {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  font-weight: 400;
+}
+
+.button,
+.option {
+  cursor: pointer;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.button:focus-visible,
+.option:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.button:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.active {
+  border-color: var(--primary);
+  background: var(--primary-tint-2);
+}
+
+.italic .label,
+.italic {
+  font-style: italic;
+}
+
+.button i {
+  flex: none;
+  font-size: 12px;
+  color: var(--subtle);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  /* as wide as the button, wider if a name needs it */
+  min-width: 100%;
+  width: max-content;
+  max-width: 320px;
+  z-index: 30;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+}
+
+.option {
+  padding: 7px 8px;
+  font-size: 13px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+}
+
+.option:hover,
+.option:focus-visible {
+  background: var(--hover);
+}
+
+.on,
+.on:hover {
+  background: var(--primary-tint);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.optionLabel {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hint {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--subtle);
+}
+
+.check {
+  flex: none;
+  font-size: 14px;
+}
+
+/* inside a table row */
+.small {
+  width: auto;
+}
+
+.small .button {
+  min-height: 32px;
+  padding: 4px 10px;
+  gap: 8px;
+  font-size: 13px;
+  border-radius: 7px;
+}
+
+@media (max-width: 768px) {
+  .button,
+  .option {
+    min-height: 44px;
+    font-size: 15px;
+  }
+
+  .small .button {
+    min-height: 36px;
+    font-size: 13px;
+  }
+}

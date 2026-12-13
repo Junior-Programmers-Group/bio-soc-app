@@ -1,12 +1,17 @@
 import { useEffect } from "react";
 import {
   MORE_RANKS,
+  type HabitFilter,
+  type HabitRow,
+  type NationalFilter,
+  type NationalRow,
   type RankFilter,
   type RankKey,
   type StatusFilter,
   type StatusRow,
 } from "../../../pages/DiscoverPlants/discoverLogic";
 import StatusSelect from "../../Flora/StatusSelect";
+import Dropdown from "../../Flora/Dropdown";
 import styles from "./Filters.module.css";
 
 interface SelectProps {
@@ -20,31 +25,50 @@ interface SelectProps {
 function TaxSelect({ filter, onChange, compact = false }: SelectProps) {
   const on = filter.value !== "";
   return (
-    <label className={`${styles.field} ${compact ? styles.fieldCompact : ""}`}>
+    <div className={`${styles.field} ${compact ? styles.fieldCompact : ""}`}>
       <span className={styles.fieldLabel}>
         {filter.label}
         {!compact && <span className={styles.fieldCount}>{filter.options.length}</span>}
       </span>
-      <div className={styles.selectWrap}>
-        <select
-          className={`${styles.select} ${on ? styles.selectOn : ""} ${
-            filter.key === "genus" && on ? styles.italic : ""
-          }`}
-          value={filter.value}
-          onChange={(e) => onChange(filter.key, e.target.value)}
-        >
-          <option value="">{filter.any}</option>
-          {filter.options.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
-        <i className={`bi bi-chevron-down ${styles.chevron}`}></i>
-      </div>
-    </label>
+      <Dropdown
+        ariaLabel={filter.label}
+        active={on}
+        italic={filter.key === "genus"}
+        options={[{ value: "", label: filter.any }, ...filter.options.map((option) => ({ value: option, label: option }))]}
+        value={filter.value}
+        onChange={(value) => onChange(filter.key, value)}
+      />
+    </div>
   );
 }
+
+/** The growth habit drop-down (Tree, Shrub, Herbaceous). */
+function HabitSelect({ rows, value, onChange, compact = false }: {
+  rows: HabitRow[];
+  value: HabitFilter;
+  onChange: (habit: HabitFilter) => void;
+  compact?: boolean;
+}) {
+  return (
+    <div className={`${styles.field} ${compact ? styles.fieldCompact : ""}`}>
+      <span className={styles.fieldLabel}>Growth habit</span>
+      <Dropdown
+        ariaLabel="Growth habit"
+        active={value !== "All"}
+        options={rows.map((row) => ({
+          value: row.key,
+          label: row.label,
+          hint: row.key === "All" ? undefined : String(row.count),
+        }))}
+        value={value}
+        onChange={onChange}
+      />
+    </div>
+  );
+}
+
+const nationalChoices = (rows: NationalRow[]) =>
+  rows.map((row) => ({ ...row, code: row.key === "All" || row.key === "NONE" ? undefined : row.key }));
 
 const statusChoices = (rows: StatusRow[]) =>
   rows.map((row) => ({ ...row, code: row.key === "All" ? undefined : row.key }));
@@ -54,6 +78,12 @@ interface CommonProps {
   statusRows: StatusRow[];
   status: StatusFilter;
   onStatus: (status: StatusFilter) => void;
+  nationalRows: NationalRow[];
+  national: NationalFilter;
+  onNational: (status: NationalFilter) => void;
+  habitRows: HabitRow[];
+  habit: HabitFilter;
+  onHabit: (habit: HabitFilter) => void;
   onRank: (key: RankKey, value: string) => void;
   onClear: () => void;
   hasFilter: boolean;
@@ -66,7 +96,7 @@ const moreRanks = (filters: RankFilter[]) => filters.filter((f) => MORE_RANKS.in
 
 /** Desktop filter sidebar. */
 export function FilterSidebar(props: CommonProps) {
-  const { rankFilters, statusRows, status, onStatus, onRank, onClear, hasFilter, moreOpen, onToggleMore } = props;
+  const { rankFilters, statusRows, status, onStatus, nationalRows, national, onNational, habitRows, habit, onHabit, onRank, onClear, hasFilter, moreOpen, onToggleMore } = props;
   const moreCount = moreRanks(rankFilters).filter((f) => f.value).length;
 
   return (
@@ -85,9 +115,16 @@ export function FilterSidebar(props: CommonProps) {
       ))}
 
       <div className={styles.statusBlock}>
-        <span className={styles.statusTitle}>Conservation status</span>
-        <StatusSelect choices={statusChoices(statusRows)} value={status} onChange={onStatus} />
+        <span className={styles.statusTitle}>Global conservation status</span>
+        <StatusSelect ariaLabel="Global conservation status" choices={statusChoices(statusRows)} value={status} onChange={onStatus} />
       </div>
+
+      <div className={styles.statusBlock}>
+        <span className={styles.statusTitle}>National conservation status</span>
+        <StatusSelect ariaLabel="National conservation status" choices={nationalChoices(nationalRows)} value={national} onChange={onNational} />
+      </div>
+
+      <HabitSelect rows={habitRows} value={habit} onChange={onHabit} />
 
       <div className={styles.moreBlock}>
         <button type="button" className={styles.moreToggle} onClick={onToggleMore} aria-expanded={moreOpen}>
@@ -114,7 +151,7 @@ interface SheetProps extends CommonProps {
 
 /** Phone filter bottom sheet. */
 export function FilterSheet(props: SheetProps) {
-  const { rankFilters, statusRows, status, onStatus, onRank, onClear, moreOpen, onToggleMore, count, countWord, onClose } = props;
+  const { rankFilters, statusRows, status, onStatus, nationalRows, national, onNational, habitRows, habit, onHabit, onRank, onClear, moreOpen, onToggleMore, count, countWord, onClose } = props;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -140,8 +177,17 @@ export function FilterSheet(props: SheetProps) {
         </div>
 
         <div className={styles.chipsBlock}>
-          <span className={styles.chipsTitle}>Conservation status</span>
-          <StatusSelect choices={statusChoices(statusRows)} value={status} onChange={onStatus} />
+          <span className={styles.chipsTitle}>Global conservation status</span>
+          <StatusSelect ariaLabel="Global conservation status" choices={statusChoices(statusRows)} value={status} onChange={onStatus} />
+        </div>
+
+        <div className={styles.chipsBlock}>
+          <span className={styles.chipsTitle}>National conservation status</span>
+          <StatusSelect ariaLabel="National conservation status" choices={nationalChoices(nationalRows)} value={national} onChange={onNational} />
+        </div>
+
+        <div className={styles.sheetGrid}>
+          <HabitSelect rows={habitRows} value={habit} onChange={onHabit} compact />
         </div>
 
         <button type="button" className={styles.sheetMore} onClick={onToggleMore} aria-expanded={moreOpen}>

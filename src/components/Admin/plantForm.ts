@@ -1,6 +1,8 @@
 import type { PlantInput } from "../../services/plantAdmin";
 import type { Plant } from "../../types/plant";
 import { SECTION_KEYS, type SectionImages, type SectionKey } from "../../types/records";
+import { habitOf } from "../../lib/growthHabit";
+import { denrOf, iucnOf, isWebUrl, iucnYearOf, FIRST_IUCN_YEAR } from "../../lib/conservation";
 import { categoryOf, type StatusKey } from "../../lib/status";
 
 /** A section photo in the form: stored ones have a `name`, newly chosen ones a `file`. */
@@ -22,6 +24,17 @@ export interface PlantFormData {
   year: string;
   /** The status text saved to the database. */
   conservationStatus: string;
+  /** Tree, Shrub or Herbaceous; empty when not recorded. */
+  growthHabit: string;
+  /** IUCN code ("" = not recorded). Kept so editing a plant does not lose it; the form fields come with the plant form item. */
+  iucnCategory: string;
+  /** DENR code ("" = not recorded). */
+  denrClassification: string;
+  /** Four digits, or "" when not recorded. */
+  iucnYear: string;
+  iucnUrl: string;
+  denrDao: string;
+  denrListing: string;
   /** "Overview" in the form. */
   notes: string;
   morphology: string;
@@ -43,7 +56,14 @@ export const EMPTY_FORM: PlantFormData = {
   author: "",
   botanicalAbbreviation: "",
   year: "",
-  conservationStatus: "Least Concern",
+  conservationStatus: "",
+  growthHabit: "",
+  iucnCategory: "",
+  denrClassification: "",
+  iucnYear: "",
+  iucnUrl: "",
+  denrDao: "",
+  denrListing: "",
   notes: "",
   morphology: "",
   ecology: "",
@@ -64,6 +84,13 @@ export const formFromPlant = (plant: Plant): PlantFormData => ({
   botanicalAbbreviation: plant.botanicalAbbreviation ?? "",
   year: plant.year ? String(plant.year) : "",
   conservationStatus: plant.conservationStatus ?? "",
+  growthHabit: habitOf(plant.growthHabit),
+  iucnCategory: iucnOf(plant.iucnCategory),
+  denrClassification: denrOf(plant.denrClassification),
+  iucnYear: plant.iucnYear ? String(plant.iucnYear) : "",
+  iucnUrl: plant.iucnUrl ?? "",
+  denrDao: plant.denrDao ?? "",
+  denrListing: plant.denrListing ?? "",
   notes: plant.notes ?? "",
   morphology: plant.morphology ?? "",
   ecology: plant.ecology ?? "",
@@ -84,6 +111,13 @@ export const payloadFromForm = (data: PlantFormData, code?: string): PlantInput 
   botanicalAbbreviation: data.botanicalAbbreviation,
   year: data.year ? Number(data.year) : undefined,
   conservationStatus: data.conservationStatus,
+  growthHabit: data.growthHabit,
+  iucnCategory: data.iucnCategory,
+  denrClassification: data.denrClassification,
+  iucnYear: data.iucnYear,
+  iucnUrl: data.iucnUrl,
+  denrDao: data.denrDao,
+  denrListing: data.denrListing,
   notes: data.notes,
   morphology: data.morphology,
   ecology: data.ecology,
@@ -125,7 +159,11 @@ export const validatePlantForm = (data: PlantFormData, isNew: boolean): string =
   if (!data.commonName.trim()) missing.push("a common name");
   if (!data.genus) missing.push("a genus");
   if (isNew && !data.imageFile) missing.push("a photo");
-  return missing.length ? `Add ${missing.join(", ")} before saving.` : "";
+  if (missing.length) return `Add ${missing.join(", ")} before saving.`;
+  if (data.iucnYear.trim() && iucnYearOf(data.iucnYear) === null)
+    return `The IUCN assessment year must be a year from ${FIRST_IUCN_YEAR} to now, or left empty.`;
+  if (data.iucnUrl.trim() && !isWebUrl(data.iucnUrl)) return "The IUCN reference must be a web address starting with http:// or https://.";
+  return "";
 };
 
 /** Which status button is on (none for unrecognised text). */
