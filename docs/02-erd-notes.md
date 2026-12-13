@@ -36,7 +36,7 @@ The single `conservationStatus` text field is split into a global (IUCN) and a n
 | `growthHabit` | `Tree`, `Shrub` or `Herbaceous` | Optional. Empty means not recorded. |
 | `conservationStatus` | The old single status text | **Kept, no longer read or shown.** The admin form shows it as a read-only note while the BioSociety re-enters each plant. Remove it once every plant has been checked. |
 
-- All of these were added by hand in the PocketBase admin, as optional fields. Their types and rules were not exported; the checks (codes, year, link) live in the app (`src/lib/conservation.ts`, `plantForm.ts`) and are **not** yet enforced by PocketBase field rules.
+- All of these were added by hand in the PocketBase admin and are in `schema/pb_schema.json`. Every one is an optional plain **text** field (the year and the link are text too, not a number or URL field). The checks (codes, year, link) live in the app (`src/lib/conservation.ts`, `plantForm.ts`) and are **not** enforced by PocketBase field rules.
 - Everything that showed the old status (Discover filter, cards, plant page, admin Plants tab, Overview chart) now reads `iucnCategory`. The national status has its own filter, dropdown and Overview panel, read from `denrClassification`.
 - The plant list is loaded in pages of 3 (`src/services/fetchAll.ts`), because the web server in front of PocketBase cuts replies over about 32 KB.
 
@@ -53,4 +53,4 @@ The single `conservationStatus` text field is split into a global (IUCN) and a n
 - `species` had only: author, commonName, conservationStatus, field, genus, notes, scientificName, year (the six conservation fields and `growthHabit` above were added later, and `code`, `botanicalAbbreviation` before them). There is **no** `qr_code` field. The old legacy columns (`kingdom`, `phylum`, `klass`, `order`, `family`, `species`, `phylum_id`, ...) do not exist either, and the code no longer sends them.
 - Taxonomy parent fields are the named relations shown above (`family.order`, `order.class`, `class.phylum`, ...).
 - `users.isAdmin` is the only admin flag the app reads. `role` is unused.
-- The schema export in `schema/pb_schema.json` does **not** yet list `growthHabit`, `iucnCategory`, `iucnYear`, `iucnUrl`, `denrClassification`, `denrDao` or `denrListing`. Re-export it from the PocketBase admin (Settings > Export collections) and commit it.
+- The schema export in `schema/pb_schema.json` was refreshed on 2026-12 and lists the seven fields above.

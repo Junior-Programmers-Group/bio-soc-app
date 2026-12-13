@@ -5,6 +5,7 @@ import type { Plant } from "../../types/plant";
 import { errorMessage } from "../../services/errors";
 import { ConfirmModal } from "./SmallModals";
 import Dropdown from "../Flora/Dropdown";
+import DescriptionCell from "./DescriptionCell";
 import TaxonomyEditModal from "./TaxonomyEditModal";
 import styles from "./tabs.module.css";
 
@@ -68,13 +69,13 @@ export default function TaxonomyTab({ taxonomy, isMobile, plants = [], create, u
     setForms((all) => ({ ...all, [rankKey]: { ...(all[rankKey] ?? EMPTY), [field]: value } }));
 
   const rows = records(rankKey);
-  // Same name (ignoring case) under the same parent is already in the taxonomy: reuse it, no description needed.
+  // Same name (ignoring case) under the same parent is already in the taxonomy: reuse it.
   const typedName = form.name.trim().toLowerCase();
   const existing =
     typedName && (!rank.parent || form.parentId)
       ? rows.find((r) => r.name.trim().toLowerCase() === typedName && (!rank.parent || r[rank.parent] === form.parentId))
       : undefined;
-  const valid = !!form.name.trim() && (!!existing || !!form.description.trim()) && (!rank.parent || !!form.parentId);
+  const valid = !!form.name.trim() && (!rank.parent || !!form.parentId);
   const parentName = parentRank?.name.toLowerCase() ?? "";
   const parentRecords = parentRank ? records(parentRank.key) : [];
   const nameOf = (id: unknown) => parentRecords.find((r) => r.id === id)?.name || "—";
@@ -137,7 +138,7 @@ export default function TaxonomyTab({ taxonomy, isMobile, plants = [], create, u
 
   const submit = async () => {
     if (!valid) {
-      return notify("error", rank.name, rank.parent ? `Select a ${parentName} and fill in Name and Description.` : "Fill in Name and Description.");
+      return notify("error", rank.name, rank.parent ? `Select a ${parentName} and fill in the Name.` : "Fill in the Name.");
     }
     if (existing) {
       setForms((all) => ({ ...all, [rankKey]: EMPTY }));
@@ -196,12 +197,12 @@ export default function TaxonomyTab({ taxonomy, isMobile, plants = [], create, u
 
   const descriptionField = existing ? (
     <p className={styles.hierarchyNote}>
-      {existing.name} already exists in the classification. It will be reused, so no description is needed.
+      {existing.name} already exists in the classification. It will be reused.
     </p>
   ) : (
     <label className={styles.field}>
       <span>
-        Description<span className={styles.req}> *</span>
+        Description <small>(optional)</small>
       </span>
       <textarea
         className={styles.textarea}
@@ -316,6 +317,7 @@ export default function TaxonomyTab({ taxonomy, isMobile, plants = [], create, u
             <div className={styles.mExistingText}>
               <b className={rank.key === "genus" ? styles.italic : undefined}>{row.name}</b>
               <span>{parentRank ? `${parentRank.name}: ${nameOf(row[parentRank.key])}` : "Top level"}</span>
+              {!!row.description && <DescriptionCell text={String(row.description)} label={`Description of ${row.name}`} lines={2} />}
             </div>
             {rowButtons(row, true)}
           </div>
@@ -397,7 +399,7 @@ export default function TaxonomyTab({ taxonomy, isMobile, plants = [], create, u
             <div key={row.id} className={styles.existingRow}>
               <b className={rank.key === "genus" ? styles.italic : undefined}>{row.name}</b>
               <span>{parentRank ? nameOf(row[parentRank.key]) : String(row.date_discovered || "—")}</span>
-              <span className={styles.ellipsis}>{row.description}</span>
+              <DescriptionCell text={String(row.description ?? "")} label={`Description of ${row.name}`} />
               {rowButtons(row, false)}
             </div>
           ))}

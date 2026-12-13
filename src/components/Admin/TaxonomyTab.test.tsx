@@ -61,6 +61,14 @@ describe("taxonomy create", () => {
     expect(notify).toHaveBeenCalledWith("success", "Genus already exists", "Dalbergia is already in the classification, so nothing new was added.");
   });
 
+  it("creates a domain with no description", async () => {
+    const { create } = setup();
+    fireEvent.click(screen.getByRole("button", { name: /Domain/ }));
+    fireEvent.change(screen.getByPlaceholderText("e.g. Eukarya"), { target: { value: "Bacteria" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create Domain" }));
+    await waitFor(() => expect(create).toHaveBeenCalledWith("domain", { name: "Bacteria", description: "" }));
+  });
+
   it("adds the optional date for a Domain", async () => {
     const { create } = setup();
     fireEvent.click(screen.getByRole("button", { name: /Domain/ }));
@@ -76,7 +84,7 @@ describe("taxonomy create", () => {
     const { create, notify } = setup();
     fireEvent.click(screen.getByRole("button", { name: "Create Genus" }));
     expect(create).not.toHaveBeenCalled();
-    expect(notify).toHaveBeenCalledWith("error", "Genus", "Select a family and fill in Name and Description.");
+    expect(notify).toHaveBeenCalledWith("error", "Genus", "Select a family and fill in the Name.");
   });
 
   it("shows the server's message when the create fails", async () => {

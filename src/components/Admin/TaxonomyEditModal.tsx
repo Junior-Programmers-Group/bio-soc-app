@@ -35,8 +35,8 @@ export default function TaxonomyEditModal({ rankName, parentName, parents, hasDa
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!values.name.trim() || !values.description.trim() || (parentName && !values.parentId)) {
-      return setError(parentName ? `Select a ${parentName} and fill in Name and Description.` : "Fill in Name and Description.");
+    if (!values.name.trim() || (parentName && !values.parentId)) {
+      return setError(parentName ? `Select a ${parentName} and fill in the Name.` : "Fill in the Name.");
     }
     const problem = validate({ name: values.name, parentId: values.parentId });
     if (problem) return setError(problem);
@@ -69,7 +69,7 @@ export default function TaxonomyEditModal({ rankName, parentName, parents, hasDa
             </label>
           )}
           <label className={styles.field}>
-            Description
+            Description (optional)
             <textarea className={styles.input} style={{ height: "auto", padding: "10px 12px" }} rows={4} value={values.description} onChange={(e) => set("description", e.target.value)} />
           </label>
           {error && <span className={styles.helper} role="alert" style={{ color: "var(--danger)" }}>{error}</span>}
