@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { Plant } from "../../../types/plant";
 import { plantStatus } from "../../../lib/status";
+import { describedBy } from "../../../lib/format";
 import PlantPhoto from "../../Flora/PlantPhoto";
 import styles from "./PlantGrid.module.css";
 
@@ -29,6 +30,7 @@ export function PlantCards({ plants, columns }: GridProps) {
             <div className={styles.cardBody}>
               <h3 className={styles.cardName}>{plant.commonName}</h3>
               <span className={styles.sci}>{plant.scientificName}</span>
+              {describedBy(plant) && <span className={styles.described}>{describedBy(plant)}</span>}
               <div className={`${styles.cardFoot} ${status.className}`}>
                 <span>{plant.family}</span>
                 <span className={styles.sep}></span>
@@ -59,6 +61,7 @@ export function PlantRows({ plants }: { plants: Plant[] }) {
             <div className={styles.rowName}>
               <span className={styles.rowTitle}>{plant.commonName}</span>
               <span className={styles.rowSci}>{plant.scientificName}</span>
+              {describedBy(plant) && <span className={styles.described}>{describedBy(plant)}</span>}
             </div>
             <span className={styles.rowFamily}>{plant.family}</span>
             <span className={`${styles.status} ${styles.rowStatus}`}>
@@ -87,6 +90,7 @@ export function PlantCardsMobile({ plants }: { plants: Plant[] }) {
             <div className={styles.mobileText}>
               <span className={styles.mobileName}>{plant.commonName}</span>
               <span className={styles.mobileSci}>{plant.scientificName}</span>
+              {describedBy(plant) && <span className={styles.described}>{describedBy(plant)}</span>}
               <span className={styles.mobileStatus}>
                 <span className={styles.dot6}></span>
                 {status.label}

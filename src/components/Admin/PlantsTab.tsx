@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Plant } from "../../types/plant";
-import { plantStatus, STATUS_OPTIONS, type StatusKey } from "../../lib/status";
+import { denrStatus, plantStatus, STATUS_OPTIONS, type DenrKey, type StatusKey } from "../../lib/status";
+import { DENR_CLASSIFICATIONS } from "../../lib/conservation";
 import { startsAWord } from "../../lib/search";
 import { formatMonthDay } from "../../lib/format";
 import PlantPhoto from "../Flora/PlantPhoto";
@@ -12,20 +13,24 @@ interface Props {
   isMobile: boolean;
   /** Category to start filtered by, when arriving from the Overview. */
   initialStatus?: StatusKey;
+  /** Classification to start filtered by, when arriving from the Overview. */
+  initialNational?: DenrKey;
   onQr: (plant: Plant) => void;
   onEdit: (plant: Plant) => void;
   onDelete: (plant: Plant) => void;
 }
 
 type Filter = "All" | StatusKey;
+type NationalFilter = "All" | DenrKey;
 
 const FILTERS: Array<{ key: Filter; label: string; code?: string }> = [
   { key: "All", label: "All" },
   ...STATUS_OPTIONS.map((s) => ({ key: s.key, label: s.label, code: s.key })),
 ];
 
-export default function PlantsTab({ plants, isMobile, initialStatus, onQr, onEdit, onDelete }: Props) {
+export default function PlantsTab({ plants, isMobile, initialStatus, initialNational, onQr, onEdit, onDelete }: Props) {
   const [filter, setFilter] = useState<Filter>(initialStatus ?? "All");
+  const [national, setNational] = useState<NationalFilter>(initialNational ?? "All");
   const [query, setQuery] = useState("");
 
   const q = query.trim().toLowerCase();
@@ -34,10 +39,29 @@ export default function PlantsTab({ plants, isMobile, initialStatus, onQr, onEdi
   );
   const countOf = (key: Filter) =>
     key === "All" ? searched.length : searched.filter((p) => plantStatus(p).key === key).length;
-  const items = searched.filter((p) => filter === "All" || plantStatus(p).key === filter);
+  const nationalCount = (key: NationalFilter) =>
+    key === "All" ? searched.length : searched.filter((p) => denrStatus(p).key === key).length;
+  const items = searched
+    .filter((p) => filter === "All" || plantStatus(p).key === filter)
+    .filter((p) => national === "All" || denrStatus(p).key === national);
+
+  const nationalFilter = (
+    <StatusSelect
+      ariaLabel="National status"
+      choices={[
+        { key: "All" as NationalFilter, label: "All national" },
+        ...DENR_CLASSIFICATIONS.map((c) => ({ key: c.code as NationalFilter, label: c.label, code: c.code })),
+        // only when some plant has no DENR classification recorded
+        ...(plants.some((p) => denrStatus(p).key === "NONE") ? [{ key: "NONE" as NationalFilter, label: "Not recorded" }] : []),
+      ].map((f) => ({ ...f, count: nationalCount(f.key) }))}
+      value={national}
+      onChange={setNational}
+    />
+  );
 
   const statusFilter = (
     <StatusSelect
+      ariaLabel="Global status"
       choices={[
         ...FILTERS,
         // only when some plant has no IUCN category recorded
@@ -59,6 +83,7 @@ export default function PlantsTab({ plants, isMobile, initialStatus, onQr, onEdi
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search plants" aria-label="Search plants" />
         </div>
         {statusFilter}
+        {nationalFilter}
         {items.map((plant) => {
           const status = plantStatus(plant);
           return (
@@ -100,7 +125,10 @@ export default function PlantsTab({ plants, isMobile, initialStatus, onQr, onEdi
   return (
     <>
       <div className={styles.toolbar}>
-        <div className={styles.statusFilter}>{statusFilter}</div>
+        <div className={styles.filters}>
+          <div className={styles.statusFilter}>{statusFilter}</div>
+          <div className={styles.statusFilter}>{nationalFilter}</div>
+        </div>
         <div className={styles.search}>
           <i className="bi bi-search"></i>
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name or code" aria-label="Search by name or code" />

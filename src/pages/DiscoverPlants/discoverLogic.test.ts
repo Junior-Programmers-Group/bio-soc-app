@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Plant } from "../../types/plant";
 import {
   buildHabitRows,
+  buildNationalRows,
   buildRankFilters,
   buildStatusRows,
   chooseRank,
@@ -130,5 +131,28 @@ describe("buildHabitRows", () => {
       ["Shrub", 1],
       ["Herbaceous", 0],
     ]);
+  });
+});
+
+describe("national status", () => {
+  const withDenr = [
+    { ...narra, denrClassification: "VU" },
+    { ...mahogany, denrClassification: "OTS" },
+    { ...papaya },
+  ];
+
+  it("filters by DENR classification, independent of the IUCN status", () => {
+    // narra and mahogany are both IUCN VU, but only narra is DENR VU
+    expect(visiblePlants(withDenr, "", "all", {}, "VU", "az", "All", "VU").map((p) => p.commonName)).toEqual(["Narra"]);
+    expect(visiblePlants(withDenr, "", "all", {}, "All", "az", "All", "NONE").map((p) => p.commonName)).toEqual(["Papaya"]);
+    expect(visiblePlants(withDenr, "", "all", {}, "All", "az")).toHaveLength(3);
+  });
+
+  it("counts each classification and lists Not recorded only when some plant has none", () => {
+    const rows = buildNationalRows(withDenr, {});
+    expect(rows.map((r) => [r.key, r.count])).toEqual([
+      ["All", 3], ["CR", 0], ["EN", 0], ["VU", 1], ["OTS", 1], ["OWS", 0], ["NONE", 1],
+    ]);
+    expect(buildNationalRows([withDenr[0]], {}).some((r) => r.key === "NONE")).toBe(false);
   });
 });

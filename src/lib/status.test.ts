@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { plantStatus } from "./status";
+import { denrStatus, plantStatus } from "./status";
 
 describe("plantStatus", () => {
   it("reads the IUCN code, not the old status text", () => {
@@ -15,5 +15,22 @@ describe("plantStatus", () => {
       expect(status.key).toBe("OTHER");
       expect(status.label).toBe("Not recorded");
     }
+  });
+});
+
+describe("denrStatus", () => {
+  it("reads the DENR code on its own, not the IUCN category", () => {
+    expect(denrStatus({ denrClassification: "OTS" })).toMatchObject({ key: "OTS", label: "Other Threatened Species" });
+    expect(denrStatus({ denrClassification: "VU", iucnCategory: "LC" } as { denrClassification: string }).key).toBe("VU");
+  });
+
+  it("shows not recorded when there is no code, or a code that is not DENR", () => {
+    for (const none of [{}, { denrClassification: "" }, { denrClassification: "LC" }]) {
+      expect(denrStatus(none)).toMatchObject({ key: "NONE", label: "Not recorded" });
+    }
+  });
+
+  it("uses the same colours as IUCN for CR, EN and VU", () => {
+    expect(denrStatus({ denrClassification: "EN" }).className).toBe(plantStatus({ iucnCategory: "EN" }).className);
   });
 });

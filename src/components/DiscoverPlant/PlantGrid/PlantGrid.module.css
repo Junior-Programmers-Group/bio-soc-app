@@ -62,6 +62,14 @@
   color: var(--muted);
 }
 
+.described {
+  font-size: 12px;
+  color: var(--subtle);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .cardFoot {
   display: flex;
   align-items: center;

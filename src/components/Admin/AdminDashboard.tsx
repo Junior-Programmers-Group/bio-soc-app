@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { StatusKey } from "../../lib/status";
+import type { DenrKey, StatusKey } from "../../lib/status";
 import pb from "../../back-end/db";
 import type { Plant } from "../../types/plant";
 import type { UserRecord } from "../../services/userAdmin";
@@ -47,9 +47,11 @@ export default function AdminDashboard({ onLogout }: Props) {
 
   const [tab, setTab] = useState<Tab>("overview");
   const [plantStatus, setPlantStatus] = useState<StatusKey>(); // set by the Overview chart
+  const [plantNational, setPlantNational] = useState<DenrKey>();
 
   const openTab = (key: Tab) => {
     setPlantStatus(undefined);
+    setPlantNational(undefined);
     setTab(key);
   };
   const [qrPlant, setQrPlant] = useState<Plant | null>(null);
@@ -158,11 +160,17 @@ export default function AdminDashboard({ onLogout }: Props) {
     <OverviewTab plants={data.plants} users={data.users} isMobile={isMobile} onEditPlant={setEditing}
       onShowStatus={(status) => {
         setPlantStatus(status);
+        setPlantNational(undefined);
+        setTab("plants");
+      }}
+      onShowNational={(status) => {
+        setPlantNational(status);
+        setPlantStatus(undefined);
         setTab("plants");
       }}
     />
   ) : tab === "plants" ? (
-    <PlantsTab plants={data.plants} isMobile={isMobile} initialStatus={plantStatus} onQr={openQr} onEdit={setEditing} onDelete={setDeletingPlant} />
+    <PlantsTab plants={data.plants} isMobile={isMobile} initialStatus={plantStatus} initialNational={plantNational} onQr={openQr} onEdit={setEditing} onDelete={setDeletingPlant} />
   ) : tab === "taxonomy" ? (
     <TaxonomyTab
       taxonomy={data.taxonomy}

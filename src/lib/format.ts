@@ -29,3 +29,7 @@ export const splitCommonNames = (full?: string): { name: string; aliases: string
   const parts = (full ?? "").split("/").map((part) => part.trim()).filter(Boolean);
   return { name: parts[0] ?? "", aliases: parts.slice(1) };
 };
+
+/** "Carl Ludwig Willdenow, 1802": who described the species and when. Either part may be missing; "" when both are. */
+export const describedBy = (plant: { author?: string; year?: number | string }): string =>
+  [plant.author?.trim(), plant.year].filter(Boolean).join(", ");

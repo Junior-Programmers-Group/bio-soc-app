@@ -203,6 +203,11 @@
   gap: 16px;
 }
 
+.filters {
+  display: flex;
+  gap: 12px;
+}
+
 .statusFilter {
   width: 300px;
 }

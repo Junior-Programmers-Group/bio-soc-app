@@ -8,6 +8,7 @@ import { fetchPlantById } from "../../../services/plantService";
 import { errorMessage } from "../../../services/errors";
 import ConservationBlocks from "./ConservationBlocks";
 import { habitOf } from "../../../lib/growthHabit";
+import { describedBy } from "../../../lib/format";
 import { useIsMobile } from "../../../hooks/useMediaQuery";
 import SectionGallery from "./SectionGallery";
 import PhotoViewer from "./PhotoViewer";
@@ -141,7 +142,7 @@ export default function PlantDetail() {
     );
   }
 
-  const described = [plant.author, plant.year].filter(Boolean).join(", ");
+  const described = describedBy(plant);
   const eyebrow = [plant.code, plant.family].filter(Boolean).join(" · ");
   const alsoCalled = (plant.aliases ?? []).join(", ");
 

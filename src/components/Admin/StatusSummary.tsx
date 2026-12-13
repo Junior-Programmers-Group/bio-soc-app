@@ -1,35 +1,28 @@
 import type { Plant } from "../../types/plant";
-import { statusOf, plantStatus, STATUS_OPTIONS, type StatusKey } from "../../lib/status";
+import { DENR_CLASSIFICATIONS } from "../../lib/conservation";
+import { denrStatus, plantStatus, statusOf, STATUS_OPTIONS, type DenrKey, type StatusKey } from "../../lib/status";
 import styles from "./StatusSummary.module.css";
 
-interface Props {
-  plants: Plant[];
-  /** Show the plants of one category. */
-  onOpen: (key: StatusKey) => void;
+interface Row<K extends string> {
+  key: K;
+  label: string;
+  code: string;
+  className: string;
+  count: number;
 }
 
-/**
- * How the plants spread over the IUCN categories: one bar and the counts.
- * It stays this size however many plants there are.
- */
-export default function StatusSummary({ plants, onOpen }: Props) {
-  const countOf = (key: StatusKey) => plants.filter((p) => plantStatus(p).key === key).length;
-  const rows = STATUS_OPTIONS.map((option) => ({
-    key: option.key as StatusKey,
-    label: option.label,
-    code: option.key as string,
-    className: statusOf(option.label).className,
-    count: countOf(option.key),
-  }));
-  // blank or unrecognised text, listed only when there is some
-  if (countOf("OTHER")) {
-    rows.push({ key: "OTHER", label: "Not recorded", code: "", className: statusOf("").className, count: countOf("OTHER") });
-  }
+interface PanelProps<K extends string> {
+  title: string;
+  rows: Array<Row<K>>;
+  onOpen: (key: K) => void;
+}
 
+/** One bar and the counts. It stays this size however many plants there are. */
+function SummaryPanel<K extends string>({ title, rows, onOpen }: PanelProps<K>) {
   return (
-    <section className={styles.panel} aria-label="Conservation status summary">
+    <section className={styles.panel} aria-label={`${title} summary`}>
       <div className={styles.head}>
-        <h3>Conservation status</h3>
+        <h3>{title}</h3>
         <span>Choose a category to see its plants</span>
       </div>
 
@@ -61,4 +54,43 @@ export default function StatusSummary({ plants, onOpen }: Props) {
       </div>
     </section>
   );
+}
+
+interface Props<K extends string> {
+  plants: Plant[];
+  /** Show the plants of one category. */
+  onOpen: (key: K) => void;
+}
+
+/** How the plants spread over the global (IUCN) categories. */
+export default function StatusSummary({ plants, onOpen }: Props<StatusKey>) {
+  const countOf = (key: StatusKey) => plants.filter((p) => plantStatus(p).key === key).length;
+  const rows: Array<Row<StatusKey>> = STATUS_OPTIONS.map((option) => ({
+    key: option.key,
+    label: option.label,
+    code: option.key,
+    className: statusOf(option.label).className,
+    count: countOf(option.key),
+  }));
+  // no IUCN category recorded, listed only when there is some
+  if (countOf("OTHER")) {
+    rows.push({ key: "OTHER", label: "Not recorded", code: "", className: statusOf("").className, count: countOf("OTHER") });
+  }
+  return <SummaryPanel title="Global conservation status" rows={rows} onOpen={onOpen} />;
+}
+
+/** How the plants spread over the national (DENR) classifications. Counted on its own, apart from IUCN. */
+export function NationalStatusSummary({ plants, onOpen }: Props<DenrKey>) {
+  const countOf = (key: DenrKey) => plants.filter((p) => denrStatus(p).key === key).length;
+  const rows: Array<Row<DenrKey>> = DENR_CLASSIFICATIONS.map((c) => ({
+    key: c.code,
+    label: c.label,
+    code: c.code,
+    className: denrStatus({ denrClassification: c.code }).className,
+    count: countOf(c.code),
+  }));
+  if (countOf("NONE")) {
+    rows.push({ key: "NONE", label: "Not recorded", code: "", className: denrStatus({}).className, count: countOf("NONE") });
+  }
+  return <SummaryPanel title="National conservation status" rows={rows} onOpen={onOpen} />;
 }

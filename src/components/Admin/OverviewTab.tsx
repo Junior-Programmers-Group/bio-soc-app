@@ -1,8 +1,8 @@
 import type { Plant } from "../../types/plant";
 import type { UserRecord } from "../../services/userAdmin";
-import { plantStatus, type StatusKey } from "../../lib/status";
+import { plantStatus, type DenrKey, type StatusKey } from "../../lib/status";
 import { formatMonthDay } from "../../lib/format";
-import StatusSummary from "./StatusSummary";
+import StatusSummary, { NationalStatusSummary } from "./StatusSummary";
 import styles from "./tabs.module.css";
 
 interface Props {
@@ -11,6 +11,7 @@ interface Props {
   isMobile: boolean;
   onEditPlant: (plant: Plant) => void;
   onShowStatus: (status: StatusKey) => void;
+  onShowNational: (status: DenrKey) => void;
 }
 
 interface Activity {
@@ -41,7 +42,7 @@ const recentActivity = (plants: Plant[]): Activity[] => {
   return events.sort((a, b) => b.time - a.time).slice(0, 4);
 };
 
-export default function OverviewTab({ plants, users, isMobile, onEditPlant, onShowStatus }: Props) {
+export default function OverviewTab({ plants, users, isMobile, onEditPlant, onShowStatus, onShowNational }: Props) {
   const missing = plants.filter((p) => !p.image);
   const now = new Date();
   const addedThisMonth = plants.filter((p) => {
@@ -54,7 +55,7 @@ export default function OverviewTab({ plants, users, isMobile, onEditPlant, onSh
   const stats = [
     { label: "Plant profiles", value: String(plants.length), note: `${addedThisMonth} added this month` },
     { label: "Missing photos", value: String(missing.length), note: "Shown below" },
-    { label: "Threatened species", value: String(threatened), note: "Vulnerable to critically endangered" },
+    { label: "Threatened species", value: String(threatened), note: "Global: vulnerable to critically endangered" },
     { label: "Verified users", value: `${verified}/${users.length}`, note: `${users.length - verified} waiting for verification` },
   ];
 
@@ -70,6 +71,7 @@ export default function OverviewTab({ plants, users, isMobile, onEditPlant, onSh
           ))}
         </div>
         <StatusSummary plants={plants} onOpen={onShowStatus} />
+        <NationalStatusSummary plants={plants} onOpen={onShowNational} />
         <span className={styles.mHeading}>Needs a photo · {missing.length}</span>
         {missing.slice(0, 4).map((plant) => (
           <div key={plant.id} className={`${styles.mCard} ${styles.mCardPlain}`}>
@@ -101,6 +103,7 @@ export default function OverviewTab({ plants, users, isMobile, onEditPlant, onSh
       </div>
 
       <StatusSummary plants={plants} onOpen={onShowStatus} />
+      <NationalStatusSummary plants={plants} onOpen={onShowNational} />
 
       <div className={styles.twoCols}>
         <div className={styles.panel}>
