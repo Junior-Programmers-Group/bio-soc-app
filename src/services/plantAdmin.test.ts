@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const calls: string[] = [];
 const detailBodies: unknown[] = [];
+const speciesBodies: Array<Record<string, unknown>> = [];
 const state = { detailsFails: false, speciesDeleteFails: false, detailRows: [] as Array<Record<string, string>> };
 
 vi.mock("../back-end/db", () => {
@@ -9,6 +10,7 @@ vi.mock("../back-end/db", () => {
     create: vi.fn(async (body: Record<string, unknown>) => {
       calls.push(`${name}.create`);
       if (name === "details") detailBodies.push(body);
+      if (name === "species") speciesBodies.push(body);
       if (name === "details" && state.detailsFails) throw new Error("details down");
       return { id: name === "species" ? "plant1plant1plan" : "d1", ...body };
     }),
@@ -32,6 +34,7 @@ import { createPlant, deletePlant, updatePlant } from "./plantAdmin";
 beforeEach(() => {
   calls.length = 0;
   detailBodies.length = 0;
+  speciesBodies.length = 0;
   state.detailsFails = false;
   state.speciesDeleteFails = false;
   state.detailRows = [];
@@ -48,6 +51,40 @@ describe("createPlant", () => {
     const plant = await createPlant({ commonName: "Narra", ecology: "forest" });
     expect(plant.ecology).toBe("forest");
     expect(calls.some((c) => c.startsWith("species.delete"))).toBe(false);
+  });
+});
+
+describe("global and national status fields", () => {
+  it("are saved as clean codes and text", async () => {
+    await createPlant({
+      commonName: "Narra",
+      iucnCategory: " vu ",
+      iucnYear: "2020",
+      iucnUrl: " https://x.org/a ",
+      denrClassification: "ots",
+      denrDao: " DAO 2017-11 ",
+      denrListing: "Annex A",
+    });
+    expect(speciesBodies[0]).toMatchObject({
+      iucnCategory: "VU",
+      iucnYear: 2020,
+      iucnUrl: "https://x.org/a",
+      denrClassification: "OTS",
+      denrDao: "DAO 2017-11",
+      denrListing: "Annex A",
+    });
+  });
+
+  it("drop a code from the wrong list or a year that is not a year, instead of saving it", async () => {
+    await createPlant({ commonName: "Narra", iucnCategory: "OTS", denrClassification: "LC", iucnYear: "1900" });
+    expect(speciesBodies[0]).toMatchObject({ iucnCategory: "", denrClassification: "", iucnYear: "" });
+  });
+
+  it("are left out when the form does not have them, so saving cannot wipe them", async () => {
+    await createPlant({ commonName: "Narra" });
+    for (const key of ["iucnCategory", "iucnYear", "iucnUrl", "denrClassification", "denrDao", "denrListing"]) {
+      expect(speciesBodies[0]).not.toHaveProperty(key);
+    }
   });
 });
 

@@ -16,9 +16,11 @@ Test accounts needed: one **admin** and one **non-admin** account. Use a throwaw
 | 1.4 | Type the first letters of a plant name in the home search. | A drop-down with matching plants and thumbnails; clicking one opens its page. | |
 | 1.5 | Open **Discover**. | All plants appear with photos; the count matches the home page. | |
 | 1.6 | Search with **All fields**, **Common** and **Scientific**. | Results narrow to names with a word **starting** with what you typed ("pine" finds Fern Pine; "ine" finds nothing); clearing the box restores all. | |
-| 1.7 | Open **Filters**, pick a family or genus, then a category from the **Conservation status** dropdown. | Only matching plants remain, with a chip for each filter. Removing the chips restores them. | |
+| 1.7 | Open **Filters**, pick a family or genus, then a category from **Global conservation status**, then one from **National conservation status**, then a **Growth habit**. | Only matching plants remain, with a chip for each filter ("Global status", "National status", "Growth habit"). The two status filters work independently. Removing the chips restores the plants. Dropdowns open as styled lists and work with the arrow keys and Esc. | |
+| 1.7b | On Discover, look at a card, a list row and (on a phone) a card. | The author and the year described show under the scientific name, and nothing extra shows for a plant with neither. | |
 | 1.8 | Switch A–Z / Z–A, then grid / list. | Order flips; the layout changes. | |
 | 1.9 | Open a plant. Use each **On this page** item and scroll to **Classification**. | Overview, Morphology, Ecology, Distribution and Uses each show text (or "No ... information available"). Classification lists kingdom to species. | |
+| 1.9a | On the same page, look at **Global Status** and **National Status**, and the **Growth habit** row. | Two separate blocks. A plant with no value shows "Not available" in grey, and the year, link, DAO and listing lines are hidden. A plant with values shows the category badge, the year, a **View IUCN assessment** link that opens in a new tab, the DENR classification, the DAO and the listing. A real **Not Evaluated (NE)** shows as a badge, not as "Not available". | |
 | 1.9b | Click the main photo, then a section photo. Zoom with the buttons and the wheel, drag, and press Esc. | The photo opens full screen, zooms and moves; Esc closes it. | |
 | 1.10 | Press **Share** on a plant page. | The share sheet opens, or the button says "Link copied". | |
 | 1.11 | **Refresh** on a plant URL, and paste the URL into a new tab. | The plant still loads (not a 404). | |
@@ -56,15 +58,18 @@ On a phone (or browser device mode at 360 px and 390 px wide), check Home, Disco
 | 4.2 | Log in with a **wrong password**. | "Incorrect email or password." | |
 | 4.3 | Log in with the **non-admin** account. | "This account does not have admin access." and you stay on the login form. | |
 | 4.4 | Log in with the admin account, then reload. | The **Overview** tab opens and you stay logged in. | |
-| 4.5 | **Overview**: compare the numbers with the Plants and Users tabs, including the **Conservation status** chart. Click a category that has plants. | Numbers match; the Plants tab opens showing only that category. | |
+| 4.5 | **Overview**: compare the numbers with the Plants and Users tabs, including the **Global conservation status** and **National conservation status** charts. Click a category that has plants in each. | Numbers match; the Plants tab opens showing only that category. "Not recorded" appears only when some plant has no value. "Threatened species" counts the global VU, EN and CR only. | |
 | 4.6 | **New plant**: fill in the form, add a JPG or PNG under 5 MB, **Save plant**. | "Plant saved". It appears under Plants with the next NDDU code, and on Discover. | |
+| 4.6b | In the same form, check the **Global Conservation Status** and **National Conservation Status** sections: choose an IUCN category and a DENR classification, type an assessment year, a link, a DAO such as `DAO 2017-11` and a listing, choose a **Growth habit**, and save. Open the plant on the public site. | A new plant starts with every one of these empty ("Not recorded"). The saved values show on the plant page and in the right filters. The old single status is not shown or filled in. | |
+| 4.6c | Edit a plant that still has an old status. | A note says "Previous single status, kept until it is checked" and the value is not copied into either section. Saving keeps it. | |
 | 4.7 | Save a new plant with common name, genus or photo missing. | A message naming what is missing. | |
+| 4.7b | Save a plant with the year `1900` or a link such as `iucnredlist.org` (no `https://`). | A message about the year (1964 to now) or the web address, and the plant is not saved. Empty year and link are fine. | |
 | 4.8 | Try a photo over 5 MB, and drag a non-image file onto the photo box. | A clear error for each. | |
 | 4.9 | Edit the test plant: change the Overview text and the photo, **Save plant**. | The change shows on the public page **without waiting 5 minutes**. | |
 | 4.9b | Edit the test plant: add a **Botanical abbreviation** and two photos under Morphology, **Save plant**. Edit again, add one more and save. | The abbreviation shows beside the scientific name and all three photos under Morphology, on laptop and phone. | |
 | 4.9c | Edit again, press the **x** on one of those photos, save. | That photo is gone; the other two and the text stay. | |
 | 4.10 | Press the QR button; **Download**, then **Print tag**. | A PNG downloads; the print page shows the plant name and QR. The printed QR, scanned, opens the plant. | |
-| 4.11 | **Plants**: search by name and by code, and use the status dropdown (all nine IUCN categories). | The list narrows correctly. | |
+| 4.11 | **Plants**: search by name and by code, and use the two status dropdowns (the nine IUCN categories and the five DENR classifications). | The list narrows correctly, and the two filters can be combined. | |
 | 4.12 | Delete the test plant and confirm. | It disappears from the admin list and from Discover. | |
 | 4.13 | **Taxonomy**: create a test entry under a parent (try a genus). | A success message; a new genus appears in the New plant form. For a family, the **Date described** you type is saved. (Remove test entries in the PocketBase admin.) | |
 | 4.14 | As an **Admin**, **Users > Invite user**: create an account with a temporary password. Then sign in as that account. | The account appears as **User** and can sign in and manage plants. It has no **Invite user** button, its role dropdowns are greyed out and **Delete user** is disabled. | |
@@ -88,6 +93,7 @@ On a phone (or browser device mode at 360 px and 390 px wide), check Home, Disco
 | 5.1 | In browser dev tools, set Network to **Offline**, reload Discover. | A "couldn't load" message with **Try again**, not "0 Results". Going online and pressing Try again loads the plants. | |
 | 5.2 | Same on the home page. | A message instead of a plant count of 0. | |
 | 5.3 | Offline, open a plant page. | An error with **Try again** (not "Plant not found"). | |
+| 5.4 | Reload Discover 10 times in a row on the live site. | The plants load every time. If a load fails, the message says the server sent an incomplete reply and offers **Try again**; it never shows "No plants found" for a failed load. (The web server sometimes cuts long replies, see `07-pocketbase-setup.md` section 8.) | |
 
 ## 6. Security spot checks
 
