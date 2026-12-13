@@ -17,6 +17,8 @@ interface Props<K extends string> {
   onChange: (key: K) => void;
   /** Shown when nothing is chosen. */
   placeholder?: string;
+  /** What the drop-down picks; defaults to "Conservation status". */
+  ariaLabel?: string;
 }
 
 /** The colour class of a choice; ones without a code stay neutral. */
@@ -36,7 +38,7 @@ function Content<K extends string>({ choice }: { choice: StatusChoice<K> }) {
 }
 
 /** Conservation status drop-down. Built by hand: a <select> cannot show the colours. */
-export default function StatusSelect<K extends string>({ choices, value, onChange, placeholder }: Props<K>) {
+export default function StatusSelect<K extends string>({ choices, value, onChange, placeholder, ariaLabel = "Conservation status" }: Props<K>) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -73,14 +75,14 @@ export default function StatusSelect<K extends string>({ choices, value, onChang
         className={`${styles.button} ${colourOf(selected)}`}
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        aria-label={`Conservation status: ${selected?.label ?? placeholder ?? "none"}`}
+        aria-label={`${ariaLabel}: ${selected?.label ?? placeholder ?? "none"}`}
       >
         {selected ? <Content choice={selected} /> : <span className={styles.label}>{placeholder}</span>}
         <i className={`bi ${open ? "bi-chevron-up" : "bi-chevron-down"}`}></i>
       </button>
 
       {open && (
-        <div ref={list} className={styles.list} role="group" aria-label="Conservation status options">
+        <div ref={list} className={styles.list} role="group" aria-label={`${ariaLabel} options`}>
           {choices.map((choice) => (
             <button
               key={choice.key}

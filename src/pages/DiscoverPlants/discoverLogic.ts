@@ -1,6 +1,6 @@
 import type { Plant } from "../../types/plant";
 import { startsAWord } from "../../lib/search";
-import { statusOf, STATUS_OPTIONS, type StatusKey } from "../../lib/status";
+import { plantStatus, STATUS_OPTIONS, type StatusKey } from "../../lib/status";
 import { GROWTH_HABITS, habitOf, type GrowthHabit } from "../../lib/growthHabit";
 
 export type SearchMode = "all" | "name" | "sci";
@@ -92,7 +92,7 @@ export interface StatusRow {
 /** "Any status" and every IUCN category, counted within the current query and ranks. */
 export const buildStatusRows = (searched: Plant[], taxonomy: Taxonomy): StatusRow[] => {
   const pool = searched.filter((p) => fitsTaxonomy(p, taxonomy));
-  const countOf = (key: StatusKey) => pool.filter((p) => statusOf(p.conservationStatus).key === key).length;
+  const countOf = (key: StatusKey) => pool.filter((p) => plantStatus(p).key === key).length;
   return [
     { key: "All", label: "Any status", count: pool.length },
     ...STATUS_OPTIONS.map((s) => ({ key: s.key, label: s.label, count: countOf(s.key) })),
@@ -131,7 +131,7 @@ export const visiblePlants = (
   plants
     .filter((p) => matchesQuery(p, query, mode))
     .filter((p) => fitsTaxonomy(p, taxonomy))
-    .filter((p) => status === "All" || statusOf(p.conservationStatus).key === status)
+    .filter((p) => status === "All" || plantStatus(p).key === status)
     .filter((p) => habit === "All" || habitOf(p.growthHabit) === habit)
     .sort((a, b) =>
       sort === "az" ? a.commonName.localeCompare(b.commonName) : b.commonName.localeCompare(a.commonName)

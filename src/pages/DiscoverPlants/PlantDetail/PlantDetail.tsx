@@ -6,7 +6,7 @@ import type { Plant } from "../../../types/plant";
 import type { SectionPhoto } from "../../../types/records";
 import { fetchPlantById } from "../../../services/plantService";
 import { errorMessage } from "../../../services/errors";
-import { statusOf } from "../../../lib/status";
+import ConservationBlocks from "./ConservationBlocks";
 import { habitOf } from "../../../lib/growthHabit";
 import { useIsMobile } from "../../../hooks/useMediaQuery";
 import SectionGallery from "./SectionGallery";
@@ -141,7 +141,6 @@ export default function PlantDetail() {
     );
   }
 
-  const status = statusOf(plant.conservationStatus);
   const described = [plant.author, plant.year].filter(Boolean).join(", ");
   const eyebrow = [plant.code, plant.family].filter(Boolean).join(" · ");
   const alsoCalled = (plant.aliases ?? []).join(", ");
@@ -221,10 +220,6 @@ export default function PlantDetail() {
               {plant.scientificName}
               {plant.botanicalAbbreviation && <span className={styles.abbr}> {plant.botanicalAbbreviation}</span>}
             </span>
-            <span className={`${styles.mobileBadge} ${status.className}`}>
-              <span className={styles.dot6}></span>
-              {status.label}
-            </span>
           </div>
 
           <div className={styles.mobileFacts}>
@@ -235,6 +230,8 @@ export default function PlantDetail() {
               </div>
             ))}
           </div>
+
+          <ConservationBlocks plant={plant} />
 
           <div className={styles.accordion}>
             {sections.map((section, i) => {
@@ -303,14 +300,9 @@ export default function PlantDetail() {
                 <span className={`${styles.factValue} ${fact.italic ? styles.italic : ""}`}>{fact.v}</span>
               </div>
             ))}
-            <div className={styles.fact}>
-              <span className={styles.factKey}>Conservation</span>
-              <span className={`${styles.badge} ${status.className}`}>
-                <span className={styles.dot7}></span>
-                {status.label}
-              </span>
-            </div>
           </div>
+
+          <ConservationBlocks plant={plant} />
 
           <div className={styles.actions}>
             <button type="button" className={styles.shareBtn} onClick={share}>

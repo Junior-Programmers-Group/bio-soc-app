@@ -1,4 +1,5 @@
 import styles from "./status.module.css";
+import { IUCN_CATEGORIES } from "./conservation";
 
 export type StatusKey = "LC" | "NT" | "VU" | "EN" | "CR" | "EW" | "EX" | "DD" | "NE" | "OTHER";
 
@@ -73,3 +74,10 @@ export const statusOf = (text?: string): StatusInfo => {
   const label = value.replace(/\s*\(.*\)\s*$/, "").trim() || "Not recorded";
   return { key: "OTHER", label, short: shortFor(value || label), className: classFor.OTHER };
 };
+
+/**
+ * The global (IUCN) status of a plant, from its `iucnCategory` code. A plant with no
+ * code gets the neutral "Not recorded" badge, which is not the same as the category NE.
+ */
+export const plantStatus = (plant: { iucnCategory?: string }): StatusInfo =>
+  statusOf(IUCN_CATEGORIES.find((c) => c.code === plant.iucnCategory)?.label);

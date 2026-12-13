@@ -1,5 +1,5 @@
 import type { Plant } from "../../types/plant";
-import { statusOf, STATUS_OPTIONS, type StatusKey } from "../../lib/status";
+import { statusOf, plantStatus, STATUS_OPTIONS, type StatusKey } from "../../lib/status";
 import styles from "./StatusSummary.module.css";
 
 interface Props {
@@ -13,7 +13,7 @@ interface Props {
  * It stays this size however many plants there are.
  */
 export default function StatusSummary({ plants, onOpen }: Props) {
-  const countOf = (key: StatusKey) => plants.filter((p) => statusOf(p.conservationStatus).key === key).length;
+  const countOf = (key: StatusKey) => plants.filter((p) => plantStatus(p).key === key).length;
   const rows = STATUS_OPTIONS.map((option) => ({
     key: option.key as StatusKey,
     label: option.label,
@@ -23,7 +23,7 @@ export default function StatusSummary({ plants, onOpen }: Props) {
   }));
   // blank or unrecognised text, listed only when there is some
   if (countOf("OTHER")) {
-    rows.push({ key: "OTHER", label: "No recognised status", code: "", className: statusOf("").className, count: countOf("OTHER") });
+    rows.push({ key: "OTHER", label: "Not recorded", code: "", className: statusOf("").className, count: countOf("OTHER") });
   }
 
   return (

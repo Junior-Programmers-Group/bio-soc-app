@@ -4,6 +4,7 @@ import pb from "../back-end/db";
 import { getSpeciesImageUrl } from "./imageUrl";
 import { isNotFound } from "./errors";
 import { splitCommonNames } from "../lib/format";
+import { denrOf, iucnOf, iucnYearOf } from "../lib/conservation";
 
 // ---------------------------------------------------------------------------
 // Cache (5 minutes). Admin changes call clearPlantCache() so edits show at once.
@@ -151,6 +152,12 @@ const toPlant = (
     year: record.year || undefined,
     conservationStatus: record.conservationStatus || "",
     growthHabit: record.growthHabit || "",
+    iucnCategory: iucnOf(record.iucnCategory),
+    denrClassification: denrOf(record.denrClassification),
+    iucnYear: iucnYearOf(record.iucnYear) ?? undefined,
+    iucnUrl: (record.iucnUrl || "").trim(),
+    denrDao: (record.denrDao || "").trim(),
+    denrListing: (record.denrListing || "").trim(),
     notes: record.notes || "",
     field: record.field || "",
     domain: taxonomy.domain || "",

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Plant } from "../../types/plant";
-import { statusOf, STATUS_OPTIONS, type StatusKey } from "../../lib/status";
+import { plantStatus, STATUS_OPTIONS, type StatusKey } from "../../lib/status";
 import { startsAWord } from "../../lib/search";
 import { formatMonthDay } from "../../lib/format";
 import PlantPhoto from "../Flora/PlantPhoto";
@@ -33,16 +33,16 @@ export default function PlantsTab({ plants, isMobile, initialStatus, onQr, onEdi
     (p) => !q || startsAWord([p.commonName, p.scientificName, p.code], q)
   );
   const countOf = (key: Filter) =>
-    key === "All" ? searched.length : searched.filter((p) => statusOf(p.conservationStatus).key === key).length;
-  const items = searched.filter((p) => filter === "All" || statusOf(p.conservationStatus).key === filter);
+    key === "All" ? searched.length : searched.filter((p) => plantStatus(p).key === key).length;
+  const items = searched.filter((p) => filter === "All" || plantStatus(p).key === filter);
 
   const statusFilter = (
     <StatusSelect
       choices={[
         ...FILTERS,
-        // only when some plant has blank or unrecognised text
-        ...(plants.some((p) => statusOf(p.conservationStatus).key === "OTHER")
-          ? [{ key: "OTHER" as const, label: "No recognised status" }]
+        // only when some plant has no IUCN category recorded
+        ...(plants.some((p) => plantStatus(p).key === "OTHER")
+          ? [{ key: "OTHER" as const, label: "Not recorded" }]
           : []),
       ].map((f) => ({ ...f, count: countOf(f.key) }))}
       value={filter}
@@ -60,7 +60,7 @@ export default function PlantsTab({ plants, isMobile, initialStatus, onQr, onEdi
         </div>
         {statusFilter}
         {items.map((plant) => {
-          const status = statusOf(plant.conservationStatus);
+          const status = plantStatus(plant);
           return (
             <div key={plant.id} className={`${styles.mCard} ${status.className}`}>
               {plant.image ? (
@@ -117,7 +117,7 @@ export default function PlantsTab({ plants, isMobile, initialStatus, onQr, onEdi
           <span>Actions</span>
         </div>
         {items.map((plant) => {
-          const status = statusOf(plant.conservationStatus);
+          const status = plantStatus(plant);
           return (
             <div key={plant.id} className={`${styles.plantRow} ${status.className}`}>
               <span className={styles.code}>{plant.code}</span>

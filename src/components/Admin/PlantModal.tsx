@@ -4,7 +4,7 @@ import modalStyles from "./modalStyles";
 import { createPlant, updatePlant } from "../../services/plantAdmin";
 import { errorMessage } from "../../services/errors";
 import { splitCommonNames } from "../../lib/format";
-import { STATUS_OPTIONS } from "../../lib/status";
+import { DENR_CLASSIFICATIONS, IUCN_CATEGORIES } from "../../lib/conservation";
 import { GROWTH_HABITS } from "../../lib/growthHabit";
 import StatusSelect from "../Flora/StatusSelect";
 import type { Plant } from "../../types/plant";
@@ -16,7 +16,6 @@ import {
   imagesFromForm,
   nextSpecimenCode,
   payloadFromForm,
-  toggledStatus,
   validateImage,
   validatePlantForm,
   type PlantFormData,
@@ -112,8 +111,6 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
       setSaving(false);
     }
   };
-
-  const selected = toggledStatus(form.conservationStatus);
 
   return (
     <Modal title={plant ? `Edit ${plant.commonName}` : "New plant"} width={760} titleSize="large" onClose={onClose}>
@@ -220,15 +217,78 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
             <input className={styles.input} value={form.author} onChange={(e) => set("author", e.target.value)} />
           </label>
 
-          <div className={styles.field}>
-            Conservation status
-            <StatusSelect
-              choices={STATUS_OPTIONS.map((o) => ({ ...o, code: o.key }))}
-              value={selected}
-              onChange={(key) => set("conservationStatus", STATUS_OPTIONS.find((o) => o.key === key)!.label)}
-              placeholder={form.conservationStatus || "Choose a status"}
-            />
-          </div>
+          <fieldset className={styles.group}>
+            <legend className={styles.groupTitle}>Global Conservation Status</legend>
+            <div className={styles.field}>
+              IUCN category
+              <StatusSelect
+                ariaLabel="IUCN category"
+                choices={[{ key: "", label: "Not recorded" }, ...IUCN_CATEGORIES.map((c) => ({ key: c.code, label: c.label, code: c.code }))]}
+                value={form.iucnCategory}
+                onChange={(key) => set("iucnCategory", key)}
+              />
+            </div>
+            <div className={styles.row2}>
+              <label className={styles.field}>
+                IUCN assessment year
+                <input
+                  className={styles.input}
+                  value={form.iucnYear}
+                  onChange={(e) => set("iucnYear", e.target.value.replace(/\D/g, "").slice(0, 4))}
+                  inputMode="numeric"
+                  placeholder="e.g. 2020"
+                />
+              </label>
+              <label className={styles.field}>
+                IUCN reference URL
+                <input
+                  className={styles.input}
+                  value={form.iucnUrl}
+                  onChange={(e) => set("iucnUrl", e.target.value)}
+                  placeholder="https://www.iucnredlist.org/..."
+                  inputMode="url"
+                />
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset className={styles.group}>
+            <legend className={styles.groupTitle}>National Conservation Status</legend>
+            <div className={styles.field}>
+              DENR classification
+              <StatusSelect
+                ariaLabel="DENR classification"
+                choices={[{ key: "", label: "Not recorded" }, ...DENR_CLASSIFICATIONS.map((c) => ({ key: c.code, label: c.label, code: c.code }))]}
+                value={form.denrClassification}
+                onChange={(key) => set("denrClassification", key)}
+              />
+            </div>
+            <div className={styles.row2}>
+              <label className={styles.field}>
+                DENR Administrative Order
+                <input
+                  className={styles.input}
+                  value={form.denrDao}
+                  onChange={(e) => set("denrDao", e.target.value)}
+                  placeholder="e.g. DAO 2017-11"
+                />
+              </label>
+              <label className={styles.field}>
+                DENR listing reference
+                <input
+                  className={styles.input}
+                  value={form.denrListing}
+                  onChange={(e) => set("denrListing", e.target.value)}
+                  placeholder="Page, annex, section or entry (optional)"
+                />
+              </label>
+            </div>
+          </fieldset>
+          {form.conservationStatus && (
+            <span className={styles.helper}>
+              Previous single status, kept until it is checked: {form.conservationStatus}. It is not copied into either section.
+            </span>
+          )}
 
           <label className={styles.field}>
             Growth habit

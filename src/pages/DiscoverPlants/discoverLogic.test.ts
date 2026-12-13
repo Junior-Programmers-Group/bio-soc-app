@@ -19,7 +19,7 @@ const plant = (over: Partial<Plant>): Plant => ({
   order: "Fabales",
   family: "Fabaceae",
   genus: "Genus",
-  conservationStatus: "Least Concern",
+  iucnCategory: "LC",
   aliases: [],
   ...over,
 });
@@ -29,7 +29,7 @@ const narra = plant({
   commonName: "Narra",
   scientificName: "Pterocarpus indicus",
   genus: "Pterocarpus",
-  conservationStatus: "Vulnerable",
+  iucnCategory: "VU",
   aliases: ["Philippine rosewood"],
 });
 const mahogany = plant({
@@ -39,7 +39,7 @@ const mahogany = plant({
   order: "Sapindales",
   family: "Meliaceae",
   genus: "Swietenia",
-  conservationStatus: "Vulnerable",
+  iucnCategory: "VU",
 });
 const papaya = plant({
   id: "3",
@@ -48,7 +48,7 @@ const papaya = plant({
   order: "Brassicales",
   family: "Caricaceae",
   genus: "Carica",
-  conservationStatus: "Data Deficient (DD)",
+  iucnCategory: "DD",
 });
 const all = [narra, mahogany, papaya];
 

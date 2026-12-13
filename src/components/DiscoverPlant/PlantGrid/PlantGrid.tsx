@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import type { Plant } from "../../../types/plant";
-import { statusOf } from "../../../lib/status";
+import { plantStatus } from "../../../lib/status";
 import PlantPhoto from "../../Flora/PlantPhoto";
 import styles from "./PlantGrid.module.css";
 
@@ -20,7 +20,7 @@ export function PlantCards({ plants, columns }: GridProps) {
   return (
     <div className={`${styles.grid} ${columns === 3 ? styles.threeCols : styles.fourCols}`}>
       {plants.map((plant) => {
-        const status = statusOf(plant.conservationStatus);
+        const status = plantStatus(plant);
         return (
           <Link key={plant.id} to={plantPath(plant)} className={styles.card}>
             <div className={styles.photo}>
@@ -50,7 +50,7 @@ export function PlantRows({ plants }: { plants: Plant[] }) {
   return (
     <div className={styles.list}>
       {plants.map((plant) => {
-        const status = statusOf(plant.conservationStatus);
+        const status = plantStatus(plant);
         return (
           <Link key={plant.id} to={plantPath(plant)} className={`${styles.row} ${status.className}`}>
             <div className={styles.thumb}>
@@ -78,7 +78,7 @@ export function PlantCardsMobile({ plants }: { plants: Plant[] }) {
   return (
     <div className={styles.mobileList}>
       {plants.map((plant) => {
-        const status = statusOf(plant.conservationStatus);
+        const status = plantStatus(plant);
         return (
           <Link key={plant.id} to={plantPath(plant)} className={`${styles.mobileCard} ${status.className}`}>
             <div className={styles.mobileThumb}>

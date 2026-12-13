@@ -1,6 +1,6 @@
 import type { Plant } from "../../types/plant";
 import type { UserRecord } from "../../services/userAdmin";
-import { statusOf, type StatusKey } from "../../lib/status";
+import { plantStatus, type StatusKey } from "../../lib/status";
 import { formatMonthDay } from "../../lib/format";
 import StatusSummary from "./StatusSummary";
 import styles from "./tabs.module.css";
@@ -48,7 +48,7 @@ export default function OverviewTab({ plants, users, isMobile, onEditPlant, onSh
     const created = new Date(toTime(p.created));
     return created.getFullYear() === now.getFullYear() && created.getMonth() === now.getMonth();
   }).length;
-  const threatened = plants.filter((p) => ["VU", "EN", "CR"].includes(statusOf(p.conservationStatus).key)).length;
+  const threatened = plants.filter((p) => ["VU", "EN", "CR"].includes(plantStatus(p).key)).length;
   const verified = users.filter((u) => u.verified).length;
 
   const stats = [
