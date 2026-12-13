@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Modal from "./Modal";
+import Dropdown from "../Flora/Dropdown";
 import modalStyles from "./modalStyles";
 import styles from "./SmallModals.module.css";
 
@@ -47,17 +48,15 @@ export default function TaxonomyEditModal({ rankName, parentName, parents, hasDa
       <form onSubmit={submit}>
         <div className={styles.form}>
           {parentName && (
-            <label className={styles.field}>
+            <div className={styles.field}>
               {rankName === "Genus" ? "Family" : parentName.charAt(0).toUpperCase() + parentName.slice(1)}
-              <select className={styles.input} value={values.parentId} onChange={(e) => set("parentId", e.target.value)}>
-                <option value="">Choose a {parentName}…</option>
-                {parents.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <Dropdown
+                ariaLabel={parentName}
+                options={[{ value: "", label: `Choose a ${parentName}…` }, ...parents.map((p) => ({ value: p.id, label: p.name }))]}
+                value={values.parentId}
+                onChange={(id) => set("parentId", id)}
+              />
+            </div>
           )}
           <label className={styles.field}>
             Name

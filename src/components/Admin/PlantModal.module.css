@@ -115,29 +115,6 @@
   font-style: italic;
 }
 
-.selectWrap {
-  position: relative;
-  display: block;
-}
-
-.select {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 100%;
-  padding-right: 34px;
-  cursor: pointer;
-}
-
-.selectWrap i {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 12px;
-  color: var(--subtle);
-  pointer-events: none;
-}
-
 .helper {
   font-size: 12px;
   color: var(--subtle);

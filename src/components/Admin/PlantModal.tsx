@@ -7,6 +7,7 @@ import { splitCommonNames } from "../../lib/format";
 import { DENR_CLASSIFICATIONS, IUCN_CATEGORIES } from "../../lib/conservation";
 import { GROWTH_HABITS } from "../../lib/growthHabit";
 import StatusSelect from "../Flora/StatusSelect";
+import Dropdown from "../Flora/Dropdown";
 import type { Plant } from "../../types/plant";
 import { MAX_SECTION_PHOTOS, SECTION_KEYS, type SectionKey } from "../../types/records";
 import SectionPhotos from "./SectionPhotos";
@@ -174,24 +175,16 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
           </div>
 
           <div className={styles.row3}>
-            <label className={styles.field}>
+            <div className={styles.field}>
               Genus
-              <span className={styles.selectWrap}>
-                <select
-                  className={`${styles.input} ${styles.select} ${form.genus ? styles.italic : ""}`}
-                  value={form.genus}
-                  onChange={(e) => set("genus", e.target.value)}
-                >
-                  <option value="">Choose a genus</option>
-                  {genera.map((genus) => (
-                    <option key={genus.id} value={genus.id}>
-                      {genus.name}
-                    </option>
-                  ))}
-                </select>
-                <i className="bi bi-chevron-down"></i>
-              </span>
-            </label>
+              <Dropdown
+                ariaLabel="Genus"
+                italic
+                options={[{ value: "", label: "Choose a genus" }, ...genera.map((g) => ({ value: g.id, label: g.name }))]}
+                value={form.genus}
+                onChange={(id) => set("genus", id)}
+              />
+            </div>
             <label className={styles.field}>
               Botanical abbreviation
               <input
@@ -290,17 +283,15 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
             </span>
           )}
 
-          <label className={styles.field}>
+          <div className={styles.field}>
             Growth habit
-            <select className={styles.input} value={form.growthHabit} onChange={(e) => set("growthHabit", e.target.value)}>
-              <option value="">Not recorded</option>
-              {GROWTH_HABITS.map((habit) => (
-                <option key={habit} value={habit}>
-                  {habit}
-                </option>
-              ))}
-            </select>
-          </label>
+            <Dropdown
+              ariaLabel="Growth habit"
+              options={[{ value: "", label: "Not recorded" }, ...GROWTH_HABITS.map((h) => ({ value: h as string, label: h }))]}
+              value={form.growthHabit}
+              onChange={(habit) => set("growthHabit", habit)}
+            />
+          </div>
 
           <label className={styles.field}>
             Overview

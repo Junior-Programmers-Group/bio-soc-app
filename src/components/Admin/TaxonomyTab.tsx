@@ -4,6 +4,7 @@ import type { BaseTaxonomyRecord } from "../../back-end/types/taxonomyClass";
 import type { Plant } from "../../types/plant";
 import { errorMessage } from "../../services/errors";
 import { ConfirmModal } from "./SmallModals";
+import Dropdown from "../Flora/Dropdown";
 import TaxonomyEditModal from "./TaxonomyEditModal";
 import styles from "./tabs.module.css";
 
@@ -163,23 +164,18 @@ export default function TaxonomyTab({ taxonomy, isMobile, plants = [], create, u
   };
 
   const parentField = rank.parent && (
-    <label className={styles.field}>
+    <div className={styles.field}>
       <span>
         Select {parentName}
         <span className={styles.req}> *</span>
       </span>
-      <div className={styles.selectWrap}>
-        <select className={styles.select} value={form.parentId} onChange={(e) => setField("parentId", e.target.value)}>
-          <option value="">Choose a {parentName}…</option>
-          {parentRecords.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.name}
-            </option>
-          ))}
-        </select>
-        <i className="bi bi-chevron-down"></i>
-      </div>
-    </label>
+      <Dropdown
+        ariaLabel={`Select ${parentName}`}
+        options={[{ value: "", label: `Choose a ${parentName}…` }, ...parentRecords.map((r) => ({ value: r.id, label: r.name }))]}
+        value={form.parentId}
+        onChange={(id) => setField("parentId", id)}
+      />
+    </div>
   );
 
   const nameField = (

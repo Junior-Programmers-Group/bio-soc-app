@@ -11,6 +11,7 @@ import {
   type StatusRow,
 } from "../../../pages/DiscoverPlants/discoverLogic";
 import StatusSelect from "../../Flora/StatusSelect";
+import Dropdown from "../../Flora/Dropdown";
 import styles from "./Filters.module.css";
 
 interface SelectProps {
@@ -24,29 +25,20 @@ interface SelectProps {
 function TaxSelect({ filter, onChange, compact = false }: SelectProps) {
   const on = filter.value !== "";
   return (
-    <label className={`${styles.field} ${compact ? styles.fieldCompact : ""}`}>
+    <div className={`${styles.field} ${compact ? styles.fieldCompact : ""}`}>
       <span className={styles.fieldLabel}>
         {filter.label}
         {!compact && <span className={styles.fieldCount}>{filter.options.length}</span>}
       </span>
-      <div className={styles.selectWrap}>
-        <select
-          className={`${styles.select} ${on ? styles.selectOn : ""} ${
-            filter.key === "genus" && on ? styles.italic : ""
-          }`}
-          value={filter.value}
-          onChange={(e) => onChange(filter.key, e.target.value)}
-        >
-          <option value="">{filter.any}</option>
-          {filter.options.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
-        <i className={`bi bi-chevron-down ${styles.chevron}`}></i>
-      </div>
-    </label>
+      <Dropdown
+        ariaLabel={filter.label}
+        active={on}
+        italic={filter.key === "genus"}
+        options={[{ value: "", label: filter.any }, ...filter.options.map((option) => ({ value: option, label: option }))]}
+        value={filter.value}
+        onChange={(value) => onChange(filter.key, value)}
+      />
+    </div>
   );
 }
 
@@ -58,23 +50,20 @@ function HabitSelect({ rows, value, onChange, compact = false }: {
   compact?: boolean;
 }) {
   return (
-    <label className={`${styles.field} ${compact ? styles.fieldCompact : ""}`}>
+    <div className={`${styles.field} ${compact ? styles.fieldCompact : ""}`}>
       <span className={styles.fieldLabel}>Growth habit</span>
-      <div className={styles.selectWrap}>
-        <select
-          className={`${styles.select} ${value !== "All" ? styles.selectOn : ""}`}
-          value={value}
-          onChange={(e) => onChange(e.target.value as HabitFilter)}
-        >
-          {rows.map((row) => (
-            <option key={row.key} value={row.key}>
-              {row.key === "All" ? row.label : `${row.label} (${row.count})`}
-            </option>
-          ))}
-        </select>
-        <i className={`bi bi-chevron-down ${styles.chevron}`}></i>
-      </div>
-    </label>
+      <Dropdown
+        ariaLabel="Growth habit"
+        active={value !== "All"}
+        options={rows.map((row) => ({
+          value: row.key,
+          label: row.label,
+          hint: row.key === "All" ? undefined : String(row.count),
+        }))}
+        value={value}
+        onChange={onChange}
+      />
+    </div>
   );
 }
 

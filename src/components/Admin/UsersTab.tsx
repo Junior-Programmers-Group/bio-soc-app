@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { UserRecord } from "../../services/userAdmin";
 import { formatMonthYear, initialsOf } from "../../lib/format";
+import Dropdown from "../Flora/Dropdown";
 import statusStyles from "../../lib/status.module.css";
 import styles from "./tabs.module.css";
 
@@ -106,20 +107,20 @@ export default function UsersTab({ users, currentUserId, canManage, isMobile, on
               </span>
             </div>
             <span className={styles.roleWrap}>
-              <select
-                className={styles.role}
+              <Dropdown
+                small
+                ariaLabel={`Role of ${user.email}`}
+                options={[
+                  { value: "user", label: "User" },
+                  { value: "admin", label: "Admin" },
+                ]}
                 value={user.isSuperAdmin ? "admin" : "user"}
-                onChange={(e) => onRole(user, e.target.value === "admin")}
+                onChange={(role) => onRole(user, role === "admin")}
                 disabled={isYou || !canManage}
                 title={
                   !canManage ? "Only admins can change roles" : isYou ? "You can't change your own role" : undefined
                 }
-                aria-label={`Role of ${user.email}`}
-              >
-                <option value="user">User</option>
-                <option value="admin">Admin</option>
-              </select>
-              <i className="bi bi-chevron-down"></i>
+              />
             </span>
             <span className={styles.verified}>
               <span className={styles.pillDot}></span>
