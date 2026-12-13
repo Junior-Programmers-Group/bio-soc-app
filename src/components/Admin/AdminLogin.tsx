@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ClientResponseError } from "pocketbase";
 import pb from "../../back-end/db";
 import { errorMessage } from "../../services/errors";
+import Wordmark from "../Flora/Wordmark";
 import styles from "./AdminLogin.module.css";
 
 const loginErrorMessage = (err: unknown): string => {
@@ -47,14 +48,15 @@ export default function AdminLogin() {
           ← Back to site
         </a>
         <div>
-          <p className={styles.heroTitle}>NDDU Flora</p>
-          <p className={styles.heroText}>The campus plant repository of BioSoc.</p>
+          <div className={styles.heroBrand}>
+            <img className={styles.heroLogo} src="/logo-flora.png" alt="" />
+            <Wordmark size="lg" />
+          </div>
         </div>
       </aside>
 
       <main className={styles.panel}>
         <div className={styles.content}>
-          <img className={styles.logo} src="/logo-biosoc.png" alt="BioSoc Logo" />
           <h1 className={styles.title}>Welcome back</h1>
           <p className={styles.subtitle}>Sign in to manage the plant records.</p>
 
