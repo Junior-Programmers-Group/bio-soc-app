@@ -33,6 +33,19 @@ describe("formFromPlant", () => {
   });
 });
 
+describe("growth habit", () => {
+  it("is kept when editing and sent when saving", () => {
+    const form = formFromPlant(plant({ growthHabit: "Shrub" }));
+    expect(form.growthHabit).toBe("Shrub");
+    expect(payloadFromForm(form).growthHabit).toBe("Shrub");
+  });
+
+  it("starts empty for a new plant and drops unknown text", () => {
+    expect(EMPTY_FORM.growthHabit).toBe("");
+    expect(formFromPlant(plant({ growthHabit: "Vine" })).growthHabit).toBe("");
+  });
+});
+
 describe("payloadFromForm", () => {
   it("sends the year as a number and the code only when given", () => {
     const payload = payloadFromForm({ ...EMPTY_FORM, commonName: "Narra", year: "1753" }, "NDDU-0012");

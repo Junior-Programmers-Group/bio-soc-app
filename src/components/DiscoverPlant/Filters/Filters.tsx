@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import {
   MORE_RANKS,
+  type HabitFilter,
+  type HabitRow,
   type RankFilter,
   type RankKey,
   type StatusFilter,
@@ -46,6 +48,34 @@ function TaxSelect({ filter, onChange, compact = false }: SelectProps) {
   );
 }
 
+/** The growth habit drop-down (Tree, Shrub, Herbaceous). */
+function HabitSelect({ rows, value, onChange, compact = false }: {
+  rows: HabitRow[];
+  value: HabitFilter;
+  onChange: (habit: HabitFilter) => void;
+  compact?: boolean;
+}) {
+  return (
+    <label className={`${styles.field} ${compact ? styles.fieldCompact : ""}`}>
+      <span className={styles.fieldLabel}>Growth habit</span>
+      <div className={styles.selectWrap}>
+        <select
+          className={`${styles.select} ${value !== "All" ? styles.selectOn : ""}`}
+          value={value}
+          onChange={(e) => onChange(e.target.value as HabitFilter)}
+        >
+          {rows.map((row) => (
+            <option key={row.key} value={row.key}>
+              {row.key === "All" ? row.label : `${row.label} (${row.count})`}
+            </option>
+          ))}
+        </select>
+        <i className={`bi bi-chevron-down ${styles.chevron}`}></i>
+      </div>
+    </label>
+  );
+}
+
 const statusChoices = (rows: StatusRow[]) =>
   rows.map((row) => ({ ...row, code: row.key === "All" ? undefined : row.key }));
 
@@ -54,6 +84,9 @@ interface CommonProps {
   statusRows: StatusRow[];
   status: StatusFilter;
   onStatus: (status: StatusFilter) => void;
+  habitRows: HabitRow[];
+  habit: HabitFilter;
+  onHabit: (habit: HabitFilter) => void;
   onRank: (key: RankKey, value: string) => void;
   onClear: () => void;
   hasFilter: boolean;
@@ -66,7 +99,7 @@ const moreRanks = (filters: RankFilter[]) => filters.filter((f) => MORE_RANKS.in
 
 /** Desktop filter sidebar. */
 export function FilterSidebar(props: CommonProps) {
-  const { rankFilters, statusRows, status, onStatus, onRank, onClear, hasFilter, moreOpen, onToggleMore } = props;
+  const { rankFilters, statusRows, status, onStatus, habitRows, habit, onHabit, onRank, onClear, hasFilter, moreOpen, onToggleMore } = props;
   const moreCount = moreRanks(rankFilters).filter((f) => f.value).length;
 
   return (
@@ -88,6 +121,8 @@ export function FilterSidebar(props: CommonProps) {
         <span className={styles.statusTitle}>Conservation status</span>
         <StatusSelect choices={statusChoices(statusRows)} value={status} onChange={onStatus} />
       </div>
+
+      <HabitSelect rows={habitRows} value={habit} onChange={onHabit} />
 
       <div className={styles.moreBlock}>
         <button type="button" className={styles.moreToggle} onClick={onToggleMore} aria-expanded={moreOpen}>
@@ -114,7 +149,7 @@ interface SheetProps extends CommonProps {
 
 /** Phone filter bottom sheet. */
 export function FilterSheet(props: SheetProps) {
-  const { rankFilters, statusRows, status, onStatus, onRank, onClear, moreOpen, onToggleMore, count, countWord, onClose } = props;
+  const { rankFilters, statusRows, status, onStatus, habitRows, habit, onHabit, onRank, onClear, moreOpen, onToggleMore, count, countWord, onClose } = props;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -142,6 +177,10 @@ export function FilterSheet(props: SheetProps) {
         <div className={styles.chipsBlock}>
           <span className={styles.chipsTitle}>Conservation status</span>
           <StatusSelect choices={statusChoices(statusRows)} value={status} onChange={onStatus} />
+        </div>
+
+        <div className={styles.sheetGrid}>
+          <HabitSelect rows={habitRows} value={habit} onChange={onHabit} compact />
         </div>
 
         <button type="button" className={styles.sheetMore} onClick={onToggleMore} aria-expanded={moreOpen}>

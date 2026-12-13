@@ -5,6 +5,7 @@ import { createPlant, updatePlant } from "../../services/plantAdmin";
 import { errorMessage } from "../../services/errors";
 import { splitCommonNames } from "../../lib/format";
 import { STATUS_OPTIONS } from "../../lib/status";
+import { GROWTH_HABITS } from "../../lib/growthHabit";
 import StatusSelect from "../Flora/StatusSelect";
 import type { Plant } from "../../types/plant";
 import { MAX_SECTION_PHOTOS, SECTION_KEYS, type SectionKey } from "../../types/records";
@@ -228,6 +229,18 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
               placeholder={form.conservationStatus || "Choose a status"}
             />
           </div>
+
+          <label className={styles.field}>
+            Growth habit
+            <select className={styles.input} value={form.growthHabit} onChange={(e) => set("growthHabit", e.target.value)}>
+              <option value="">Not recorded</option>
+              {GROWTH_HABITS.map((habit) => (
+                <option key={habit} value={habit}>
+                  {habit}
+                </option>
+              ))}
+            </select>
+          </label>
 
           <label className={styles.field}>
             Overview

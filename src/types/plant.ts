@@ -21,6 +21,7 @@ export interface Plant {
   botanicalAbbreviation?: string;  // Shown beside the scientific name
   year?: number;  // Year of scientific description
   conservationStatus?: string;  // Conservation status
+  growthHabit?: string;  // Tree, Shrub or Herbaceous
   notes?: string;  // Additional notes
   field?: string;  // Alternative image field
   

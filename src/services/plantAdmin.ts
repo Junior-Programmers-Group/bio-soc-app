@@ -24,6 +24,7 @@ export interface PlantInput extends Partial<PlantDetailsInput> {
   botanicalAbbreviation?: string;
   year?: number | string;
   conservationStatus?: string;
+  growthHabit?: string;
   notes?: string;
 }
 
@@ -43,6 +44,7 @@ const speciesBody = (data: PlantInput, imageFile?: File): FormData | Record<stri
     author: (data.author ?? "").trim(),
     botanicalAbbreviation: (data.botanicalAbbreviation ?? "").trim(),
     conservationStatus: (data.conservationStatus ?? "").trim(),
+    growthHabit: (data.growthHabit ?? "").trim(),
     notes: (data.notes ?? "").trim(),
   };
   const year = data.year ? Number(data.year) : null;

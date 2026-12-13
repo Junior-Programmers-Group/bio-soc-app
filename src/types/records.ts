@@ -28,6 +28,8 @@ export interface SpeciesRecord {
   botanicalAbbreviation?: string;
   year?: number;
   conservationStatus?: string;
+  /** Tree, Shrub or Herbaceous. Empty when not recorded. */
+  growthHabit?: string;
   notes?: string;
   /** File name of the main image. */
   field?: string;

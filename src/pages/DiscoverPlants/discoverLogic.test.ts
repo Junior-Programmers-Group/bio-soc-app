@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Plant } from "../../types/plant";
 import {
+  buildHabitRows,
   buildRankFilters,
   buildStatusRows,
   chooseRank,
@@ -106,5 +107,28 @@ describe("visiblePlants", () => {
     expect(vulnerable).toEqual(["Mahogany", "Narra"]);
     const reversed = visiblePlants(all, "", "all", {}, "All", "za").map((p) => p.commonName);
     expect(reversed).toEqual(["Papaya", "Narra", "Mahogany"]);
+  });
+
+  it("filters by growth habit and ignores plants with none recorded", () => {
+    const withHabit = [
+      { ...narra, growthHabit: "Tree" },
+      { ...mahogany, growthHabit: "tree" },
+      { ...papaya, growthHabit: "" },
+    ];
+    expect(visiblePlants(withHabit, "", "all", {}, "All", "az", "Tree").map((p) => p.commonName)).toEqual(["Mahogany", "Narra"]);
+    expect(visiblePlants(withHabit, "", "all", {}, "All", "az", "Shrub")).toEqual([]);
+    expect(visiblePlants(withHabit, "", "all", {}, "All", "az")).toHaveLength(3);
+  });
+});
+
+describe("buildHabitRows", () => {
+  it("counts each habit within the current search", () => {
+    const rows = buildHabitRows([{ ...narra, growthHabit: "Tree" }, { ...papaya, growthHabit: "Shrub" }, mahogany], {});
+    expect(rows.map((r) => [r.key, r.count])).toEqual([
+      ["All", 3],
+      ["Tree", 1],
+      ["Shrub", 1],
+      ["Herbaceous", 0],
+    ]);
   });
 });

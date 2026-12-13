@@ -150,6 +150,7 @@ const toPlant = (
     botanicalAbbreviation: record.botanicalAbbreviation || "",
     year: record.year || undefined,
     conservationStatus: record.conservationStatus || "",
+    growthHabit: record.growthHabit || "",
     notes: record.notes || "",
     field: record.field || "",
     domain: taxonomy.domain || "",

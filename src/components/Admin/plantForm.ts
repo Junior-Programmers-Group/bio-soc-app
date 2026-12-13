@@ -1,6 +1,7 @@
 import type { PlantInput } from "../../services/plantAdmin";
 import type { Plant } from "../../types/plant";
 import { SECTION_KEYS, type SectionImages, type SectionKey } from "../../types/records";
+import { habitOf } from "../../lib/growthHabit";
 import { categoryOf, type StatusKey } from "../../lib/status";
 
 /** A section photo in the form: stored ones have a `name`, newly chosen ones a `file`. */
@@ -22,6 +23,8 @@ export interface PlantFormData {
   year: string;
   /** The status text saved to the database. */
   conservationStatus: string;
+  /** Tree, Shrub or Herbaceous; empty when not recorded. */
+  growthHabit: string;
   /** "Overview" in the form. */
   notes: string;
   morphology: string;
@@ -44,6 +47,7 @@ export const EMPTY_FORM: PlantFormData = {
   botanicalAbbreviation: "",
   year: "",
   conservationStatus: "Least Concern",
+  growthHabit: "",
   notes: "",
   morphology: "",
   ecology: "",
@@ -64,6 +68,7 @@ export const formFromPlant = (plant: Plant): PlantFormData => ({
   botanicalAbbreviation: plant.botanicalAbbreviation ?? "",
   year: plant.year ? String(plant.year) : "",
   conservationStatus: plant.conservationStatus ?? "",
+  growthHabit: habitOf(plant.growthHabit),
   notes: plant.notes ?? "",
   morphology: plant.morphology ?? "",
   ecology: plant.ecology ?? "",
@@ -84,6 +89,7 @@ export const payloadFromForm = (data: PlantFormData, code?: string): PlantInput 
   botanicalAbbreviation: data.botanicalAbbreviation,
   year: data.year ? Number(data.year) : undefined,
   conservationStatus: data.conservationStatus,
+  growthHabit: data.growthHabit,
   notes: data.notes,
   morphology: data.morphology,
   ecology: data.ecology,
