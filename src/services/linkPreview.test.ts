@@ -39,6 +39,20 @@ describe("fetchLinkPreview", () => {
     });
   });
 
+  const banner = "https://x.org/files/banner.png";
+  const metadata = { "og:image": "", "og:image:secure_url": banner };
+
+  it("takes a photo the page only links to, ahead of the site's spare banner", async () => {
+    const photo = "https://x.org/files/Narra%20IMG_1.jpg?itok=35X_P";
+    answer({ title: "Narra", description: "About it", metadata, content: `[](${photo})\n\n## NARRA` });
+    await expect(fetchLinkPreview("https://x.org")).resolves.toMatchObject({ image: photo });
+  });
+
+  it("uses the spare banner when the page has no photo", async () => {
+    answer({ title: "Narra", description: "About it", metadata, content: "[Menu](https://x.org/menu)" });
+    await expect(fetchLinkPreview("https://x.org")).resolves.toMatchObject({ image: banner });
+  });
+
   it("says so when the site blocks the service", async () => {
     answer({ title: "Just a moment...", warning: "Target URL returned error 403", metadata: {} });
     await expect(fetchLinkPreview("https://x.org")).rejects.toThrow(/Could not fetch/);
