@@ -188,30 +188,49 @@ export const validateImage = (file: File): string => {
   return "";
 };
 
-/** What is missing before the plant can be saved, or "" when it is ready. */
-export const validatePlantForm = (data: PlantFormData, isNew: boolean): string => {
+export type FormTab = "basics" | "conservation" | "content";
+
+/** Why the plant cannot be saved yet, and where in the form to fix it. */
+export interface FormProblem {
+  message: string;
+  tab: FormTab;
+  section?: SourceKey;
+  /** The source row at fault. */
+  source?: number;
+}
+
+export const findProblem = (data: PlantFormData, isNew: boolean): FormProblem | null => {
   const missing: string[] = [];
   if (!data.commonName.trim()) missing.push("a common name");
   if (!data.genus) missing.push("a genus");
   if (isNew && !data.imageFile) missing.push("a photo");
-  if (missing.length) return `Add ${missing.join(", ")} before saving.`;
+  if (missing.length) return { message: `Add ${missing.join(", ")} before saving.`, tab: "basics" };
   if (data.iucnYear.trim() && iucnYearOf(data.iucnYear) === null)
-    return `The IUCN assessment year must be a year from ${FIRST_IUCN_YEAR} to now, or left empty.`;
-  if (data.iucnUrl.trim() && !isWebUrl(data.iucnUrl)) return "The IUCN reference must be a web address starting with http:// or https://.";
+    return {
+      message: `The IUCN assessment year must be a year from ${FIRST_IUCN_YEAR} to now, or left empty.`,
+      tab: "conservation",
+    };
+  if (data.iucnUrl.trim() && !isWebUrl(data.iucnUrl))
+    return { message: "The IUCN reference must be a web address starting with http:// or https://.", tab: "conservation" };
   return sourceProblem(data.sources);
 };
 
-/** The first half-filled or badly linked source row, or "". Blank rows are fine. */
-const sourceProblem = (sources: PlantFormData["sources"]): string => {
+/** What is missing before the plant can be saved, or "" when it is ready. */
+export const validatePlantForm = (data: PlantFormData, isNew: boolean): string => findProblem(data, isNew)?.message ?? "";
+
+/** The first source row still loading, half-filled or badly linked. Blank rows are fine. */
+const sourceProblem = (sources: PlantFormData["sources"]): FormProblem | null => {
   for (const key of SOURCE_KEYS) {
-    for (const [i, { title, url }] of sources[key].entries()) {
+    for (const [i, { title, url, fetching }] of sources[key].entries()) {
       if (!url.trim()) continue;
       const name = `${key[0].toUpperCase()}${key.slice(1)} source ${i + 1}`;
-      if (!title.trim()) return `${name} needs a title.`;
-      if (!isWebUrl(url)) return `${name}: the link must start with http:// or https://.`;
+      const at = (message: string): FormProblem => ({ message, tab: "content", section: key, source: i });
+      if (fetching) return at(`Still fetching details for ${name}. Try again in a moment.`);
+      if (!title.trim()) return at(`${name} needs a title.`);
+      if (!isWebUrl(url)) return at(`${name}: the link must start with http:// or https://.`);
     }
   }
-  return "";
+  return null;
 };
 
 /** Which status button is on (none for unrecognised text). */

@@ -9,10 +9,10 @@ import { GROWTH_HABITS } from "../../lib/growthHabit";
 import StatusSelect from "../Flora/StatusSelect";
 import Dropdown from "../Flora/Dropdown";
 import type { Plant } from "../../types/plant";
-import { MAX_SECTION_PHOTOS, SECTION_KEYS, type SectionKey } from "../../types/records";
+import { MAX_SECTION_PHOTOS, type SectionKey } from "../../types/records";
 import SectionPhotos from "./SectionPhotos";
 import SectionSources, { type SourceRow } from "./SectionSources";
-import type { SourceKey } from "../../lib/sources";
+import { SOURCE_KEYS, type SourceKey } from "../../lib/sources";
 import { fetchLinkPreview } from "../../services/linkPreview";
 import {
   EMPTY_FORM,
@@ -21,8 +21,9 @@ import {
   nextSpecimenCode,
   payloadFromForm,
   validateImage,
-  validatePlantForm,
+  findProblem,
   withPreviews,
+  type FormTab,
   type PlantFormData,
 } from "./plantForm";
 import styles from "./PlantModal.module.css";
@@ -42,12 +43,21 @@ interface Props {
   onClose: () => void;
 }
 
+const TABS: { key: FormTab; label: string }[] = [
+  { key: "basics", label: "Basics" },
+  { key: "conservation", label: "Conservation" },
+  { key: "content", label: "Content" },
+];
+
+const sectionTitle = (key: SourceKey) => key[0].toUpperCase() + key.slice(1);
+
 /** New plant / Edit plant. */
 export default function PlantModal({ plant, plants, genera, onSaved, onError, onClose }: Props) {
   const isNew = plant === null;
   const [form, setForm] = useState<PlantFormData>(() => (plant ? formFromPlant(plant) : EMPTY_FORM));
   const [saving, setSaving] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [tab, setTab] = useState<FormTab>("basics");
+  const [section, setSection] = useState<SourceKey>("overview");
   const fileInput = useRef<HTMLInputElement>(null);
   const objectUrl = useRef("");
   const sectionUrls = useRef<string[]>([]);
@@ -102,8 +112,15 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
     setForm((current) => ({ ...current, sources: { ...current.sources, [key]: update(current.sources[key]) } }));
 
   const save = async () => {
-    const problem = validatePlantForm(form, isNew);
-    if (problem) return onError(problem);
+    const problem = findProblem(form, isNew);
+    if (problem) {
+      setTab(problem.tab);
+      if (problem.section) {
+        setSection(problem.section);
+        setSources(problem.section, (rows) => rows.map((row, i) => (i === problem.source ? { ...row, editing: true } : row)));
+      }
+      return onError(problem.message);
+    }
 
     setSaving(true);
     try {
@@ -121,103 +138,137 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
     }
   };
 
+  const filled = (key: SourceKey) =>
+    Boolean(
+      (key === "overview" ? form.notes : form[key]).trim() ||
+        form.sources[key].length ||
+        (key !== "overview" && form.sectionPhotos[key]?.length)
+    );
+  const textKey = section === "overview" ? "notes" : section;
+
   return (
     <Modal title={plant ? `Edit ${plant.commonName}` : "New plant"} width={760} titleSize="large" onClose={onClose}>
-      <div className={styles.body}>
-        <div className={styles.photoCol}>
-          <span className={styles.label}>Photo</span>
-          <button
-            type="button"
-            className={styles.dropzone}
-            onClick={() => fileInput.current?.click()}
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              chooseFile(e.dataTransfer.files?.[0]);
-            }}
-            aria-label={form.imagePreview ? "Change photo" : "Add photo"}
-          >
-            {form.imagePreview ? (
-              <img src={form.imagePreview} alt="" />
-            ) : (
-              <>
-                <i className="bi bi-cloud-arrow-up"></i>
-                <span className={styles.dropTitle}>Drop or browse</span>
-                <span className={styles.dropNote}>JPG or PNG, 5 MB max</span>
-              </>
-            )}
+      <div className={styles.tabs} role="group" aria-label="Form parts">
+        {TABS.map(({ key, label }) => (
+          <button key={key} type="button" className={styles.tab} aria-pressed={tab === key} onClick={() => setTab(key)}>
+            {label}
           </button>
-          <input
-            ref={fileInput}
-            type="file"
-            accept="image/jpeg,image/png"
-            className={styles.fileInput}
-            onChange={(e) => {
-              chooseFile(e.target.files?.[0]);
-              e.target.value = "";
-            }}
-            tabIndex={-1}
-          />
-        </div>
+        ))}
+      </div>
 
-        <div className={styles.fields}>
-          <div className={styles.row2}>
-            <label className={styles.field}>
-              Common name
+      {/* keyed, so each part opens at its top */}
+      <div key={`${tab}-${section}`} className={`${styles.body} ${tab === "basics" ? "" : styles.single}`}>
+        {tab === "basics" && (
+          <>
+            <div className={styles.photoCol}>
+              <span className={styles.label}>Photo</span>
+              <button
+                type="button"
+                className={styles.dropzone}
+                onClick={() => fileInput.current?.click()}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  chooseFile(e.dataTransfer.files?.[0]);
+                }}
+                aria-label={form.imagePreview ? "Change photo" : "Add photo"}
+              >
+                {form.imagePreview ? (
+                  <img src={form.imagePreview} alt="" />
+                ) : (
+                  <>
+                    <i className="bi bi-cloud-arrow-up"></i>
+                    <span className={styles.dropTitle}>Drop or browse</span>
+                    <span className={styles.dropNote}>JPG or PNG, 5 MB max</span>
+                  </>
+                )}
+              </button>
               <input
-                className={styles.input}
-                value={form.commonName}
-                onChange={(e) => set("commonName", e.target.value)}
-                placeholder="e.g. Narra"
-              />
-            </label>
-            <label className={styles.field}>
-              Scientific name
-              <input
-                className={`${styles.input} ${styles.italic}`}
-                value={form.scientificName}
-                onChange={(e) => set("scientificName", e.target.value)}
-                placeholder="e.g. Pterocarpus indicus"
-              />
-            </label>
-          </div>
-
-          <div className={styles.row3}>
-            <div className={styles.field}>
-              Genus
-              <Dropdown
-                ariaLabel="Genus"
-                italic
-                options={[{ value: "", label: "Choose a genus" }, ...genera.map((g) => ({ value: g.id, label: g.name }))]}
-                value={form.genus}
-                onChange={(id) => set("genus", id)}
+                ref={fileInput}
+                type="file"
+                accept="image/jpeg,image/png"
+                className={styles.fileInput}
+                onChange={(e) => {
+                  chooseFile(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+                tabIndex={-1}
               />
             </div>
-            <label className={styles.field}>
-              Botanical abbreviation
-              <input
-                className={styles.input}
-                value={form.botanicalAbbreviation}
-                onChange={(e) => set("botanicalAbbreviation", e.target.value)}
-              />
-            </label>
-            <label className={styles.field}>
-              Year
-              <input
-                className={styles.input}
-                value={form.year}
-                onChange={(e) => set("year", e.target.value.replace(/\D/g, "").slice(0, 4))}
-                inputMode="numeric"
-              />
-            </label>
-          </div>
-          <span className={styles.helper}>Family, order and class are filled in from the genus.</span>
 
-          <label className={styles.field}>
-            Author
-            <input className={styles.input} value={form.author} onChange={(e) => set("author", e.target.value)} />
-          </label>
+            <div className={styles.fields}>
+              <div className={styles.row2}>
+                <label className={styles.field}>
+                  Common name
+                  <input
+                    className={styles.input}
+                    value={form.commonName}
+                    onChange={(e) => set("commonName", e.target.value)}
+                    placeholder="e.g. Narra"
+                  />
+                </label>
+                <label className={styles.field}>
+                  Scientific name
+                  <input
+                    className={`${styles.input} ${styles.italic}`}
+                    value={form.scientificName}
+                    onChange={(e) => set("scientificName", e.target.value)}
+                    placeholder="e.g. Pterocarpus indicus"
+                  />
+                </label>
+              </div>
 
+              <div className={styles.row3}>
+                <div className={styles.field}>
+                  Genus
+                  <Dropdown
+                    ariaLabel="Genus"
+                    italic
+                    options={[{ value: "", label: "Choose a genus" }, ...genera.map((g) => ({ value: g.id, label: g.name }))]}
+                    value={form.genus}
+                    onChange={(id) => set("genus", id)}
+                  />
+                </div>
+                <label className={styles.field}>
+                  Botanical abbreviation
+                  <input
+                    className={styles.input}
+                    value={form.botanicalAbbreviation}
+                    onChange={(e) => set("botanicalAbbreviation", e.target.value)}
+                  />
+                </label>
+                <label className={styles.field}>
+                  Year
+                  <input
+                    className={styles.input}
+                    value={form.year}
+                    onChange={(e) => set("year", e.target.value.replace(/\D/g, "").slice(0, 4))}
+                    inputMode="numeric"
+                  />
+                </label>
+              </div>
+              <span className={styles.helper}>Family, order and class are filled in from the genus.</span>
+
+              <label className={styles.field}>
+                Author
+                <input className={styles.input} value={form.author} onChange={(e) => set("author", e.target.value)} />
+              </label>
+
+              <div className={styles.field}>
+                Growth habit
+                <Dropdown
+                  ariaLabel="Growth habit"
+                  options={[{ value: "", label: "Not recorded" }, ...GROWTH_HABITS.map((h) => ({ value: h as string, label: h }))]}
+                  value={form.growthHabit}
+                  onChange={(habit) => set("growthHabit", habit)}
+                />
+              </div>
+            </div>
+          </>
+        )}
+
+        {tab === "conservation" && (
+          <div className={styles.fields}>
           <fieldset className={styles.group}>
             <legend className={styles.groupTitle}>Global Conservation Status</legend>
             <div className={styles.field}>
@@ -290,57 +341,50 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
               Previous single status, kept until it is checked: {form.conservationStatus}. It is not copied into either section.
             </span>
           )}
+          </div>
+        )}
 
-          <div className={styles.field}>
-            Growth habit
-            <Dropdown
-              ariaLabel="Growth habit"
-              options={[{ value: "", label: "Not recorded" }, ...GROWTH_HABITS.map((h) => ({ value: h as string, label: h }))]}
-              value={form.growthHabit}
-              onChange={(habit) => set("growthHabit", habit)}
+        {tab === "content" && (
+          <div className={styles.fields}>
+            <div className={styles.pills} role="group" aria-label="Sections">
+              {SOURCE_KEYS.map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={styles.pill}
+                  aria-pressed={section === key}
+                  data-filled={filled(key)}
+                  title={filled(key) ? "Has content" : undefined}
+                  onClick={() => setSection(key)}
+                >
+                  {sectionTitle(key)}
+                </button>
+              ))}
+            </div>
+            <label className={styles.field}>
+              {sectionTitle(section)}
+              <textarea
+                className={styles.textarea}
+                rows={6}
+                value={form[textKey]}
+                onChange={(e) => set(textKey, e.target.value)}
+              />
+            </label>
+            {section !== "overview" && (
+              <SectionPhotos
+                title={sectionTitle(section)}
+                photos={form.sectionPhotos[section] ?? []}
+                onAdd={(files) => addSectionPhotos(section, files)}
+                onRemove={(index) => removeSectionPhoto(section, index)}
+              />
+            )}
+            <SectionSources
+              title={sectionTitle(section)}
+              sources={form.sources[section]}
+              onChange={(update) => setSources(section, update)}
             />
           </div>
-
-          <label className={styles.field}>
-            Overview
-            <textarea
-              className={styles.textarea}
-              rows={3}
-              value={form.notes}
-              onChange={(e) => set("notes", e.target.value)}
-            />
-          </label>
-          <SectionSources title="Overview" sources={form.sources.overview} onChange={(update) => setSources("overview", update)} />
-
-          <button type="button" className={styles.more} onClick={() => setMoreOpen((open) => !open)} aria-expanded={moreOpen}>
-            <i className={`bi ${moreOpen ? "bi-dash-circle" : "bi-plus-circle"}`}></i>
-            Morphology, ecology, distribution and uses
-          </button>
-          {moreOpen &&
-            SECTION_KEYS.map((key) => {
-              const title = key[0].toUpperCase() + key.slice(1);
-              return (
-                <div key={key} className={styles.section}>
-                  <label className={styles.field}>
-                    {title}
-                    <textarea
-                      className={styles.textarea}
-                      rows={3}
-                      value={form[key]}
-                      onChange={(e) => set(key, e.target.value)}
-                    />
-                  </label>
-                  <SectionPhotos
-                    title={title}
-                    photos={form.sectionPhotos[key] ?? []}
-                    onAdd={(files) => addSectionPhotos(key, files)}
-                    onRemove={(index) => removeSectionPhoto(key, index)}
-                  />
-                  <SectionSources title={title} sources={form.sources[key]} onChange={(update) => setSources(key, update)} />
-                </div>
-              );
-            })}
-        </div>
+        )}
       </div>
 
       <div className={modalStyles.footBar}>

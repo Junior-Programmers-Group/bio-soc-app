@@ -188,3 +188,15 @@ describe("withPreviews", () => {
     expect(result.ecology).toEqual(kept);
   });
 });
+
+describe("saving while a source is still being fetched", () => {
+  it("asks to wait", () => {
+    const form = {
+      ...EMPTY_FORM,
+      commonName: "Narra",
+      genus: "g1",
+      sources: { ...EMPTY_FORM.sources, uses: [{ title: "", url: "https://x.org", fetching: true }] },
+    };
+    expect(validatePlantForm(form, false)).toBe("Still fetching details for Uses source 1. Try again in a moment.");
+  });
+});

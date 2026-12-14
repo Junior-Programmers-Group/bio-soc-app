@@ -30,3 +30,15 @@ For entry: **title and optional link (picked)** over link only, which would show
 - A "Fetch details" button in the admin form asks Jina Reader (`r.jina.ai`) for the title, summary and thumbnail; the admin can edit them. Microlink was considered but its free tier allows 5 requests a day.
 - Stored in the same `sources` JSON: `description` (up to 200 characters) and `image` (https only). Thumbnails are linked from the other site, not copied.
 - The plant list loads `details` 2 rows at a time, to stay under the web server's ~32 KB reply cut-off.
+
+## Addendum: a less crowded admin form (approved 2026-12-14)
+
+The source boxes made the plant form too long.
+
+**Approaches:** (a) compact source lines only: small change, form still one long scroll; (b) tabs only: easier to move around, sources still bulky; (c) both. Chosen: (c).
+
+- A saved source is one line: picture or logo, title, site, edit, remove. Its boxes open only on edit.
+- One "Paste a link" box adds a source and fetches its details by itself. Text that is not a link becomes a source title (books). "Add" with an empty box opens blank boxes.
+- The form has three tabs: Basics, Conservation, Content. Content shows one section at a time and marks the sections that have something.
+- A save that is refused opens the tab holding the problem. Saving waits for details still being fetched.
+- The public plant page does not change.
