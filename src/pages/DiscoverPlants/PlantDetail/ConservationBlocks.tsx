@@ -1,6 +1,6 @@
 import type { Plant } from "../../../types/plant";
-import { conservationView } from "../../../lib/conservation";
-import { plantStatus } from "../../../lib/status";
+import { conservationView, denrOrderUrl } from "../../../lib/conservation";
+import { denrStatus, plantStatus } from "../../../lib/status";
 import styles from "./ConservationBlocks.module.css";
 
 interface RowProps {
@@ -23,6 +23,7 @@ const Row = ({ label, children }: RowProps) => (
 export default function ConservationBlocks({ plant }: { plant: Plant }) {
   const { global, national } = conservationView(plant);
   const status = plantStatus(plant);
+  const orderUrl = national.dao && denrOrderUrl(national.dao);
 
   return (
     <div className={styles.blocks}>
@@ -59,14 +60,25 @@ export default function ConservationBlocks({ plant }: { plant: Plant }) {
         <dl className={styles.list}>
           <Row label="Classification">
             {national.classification ? (
-              <>
+              <span className={`${styles.badge} ${denrStatus({ denrClassification: national.classification.code }).className}`}>
+                <span className={styles.dot}></span>
                 {national.classification.label} ({national.classification.code})
-              </>
+              </span>
             ) : (
               <span className={styles.none}>Not available</span>
             )}
           </Row>
-          {national.dao && <Row label="Source">{national.dao}</Row>}
+          {national.dao && (
+            <Row label="Source">
+              {orderUrl ? (
+                <a href={orderUrl} target="_blank" rel="noopener noreferrer">
+                  {national.dao}
+                </a>
+              ) : (
+                national.dao
+              )}
+            </Row>
+          )}
           {national.listing && <Row label="Listing">{national.listing}</Row>}
         </dl>
       </section>

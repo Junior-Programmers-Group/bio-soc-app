@@ -263,7 +263,7 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
                   className={styles.input}
                   value={form.denrDao}
                   onChange={(e) => set("denrDao", e.target.value)}
-                  placeholder="e.g. DAO 2017-11"
+                  placeholder="e.g. DAO 2026-20"
                 />
               </label>
               <label className={styles.field}>
