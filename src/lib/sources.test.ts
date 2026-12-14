@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { logoUrl, siteName, sourcesOf } from "./sources";
+import { logoUrl, siteName, sourcesOf, titleFromUrl } from "./sources";
 
 describe("sourcesOf", () => {
   it("ignores stored values of the wrong shape", () => {
@@ -41,5 +41,20 @@ describe("preview details", () => {
   it("asks for the site icon only for web links", () => {
     expect(logoUrl({ title: "t", url: "https://www.x.org/a?q=1" })).toBe("https://www.google.com/s2/favicons?domain=x.org&sz=64");
     expect(logoUrl({ title: "t" })).toBeNull();
+  });
+});
+
+describe("titleFromUrl", () => {
+  it.each([
+    ["https://www.scribd.com/document/323209237/Akasya", "Akasya"],
+    ["https://x.com.ph/akasya/", "Akasya"],
+    ["https://x.org/flora/rain-tree_facts.html?id=2", "Rain tree facts"],
+    ["https://x.org/a/puno%20ng%20akasya.pdf", "Puno ng akasya"],
+    ["https://www.iucnredlist.org/species/19891/2", "Species"],
+    ["https://www.worldagroforestry.org/", "worldagroforestry.org"],
+    ["https://x.org/index.php?p=1", "x.org"],
+    ["https://x.org/bad%", "Bad%"],
+  ])("names %s", (url, title) => {
+    expect(titleFromUrl(url)).toBe(title);
   });
 });

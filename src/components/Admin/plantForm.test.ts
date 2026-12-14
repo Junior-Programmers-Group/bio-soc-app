@@ -155,7 +155,8 @@ describe("section sources", () => {
   });
 
   it("need a title when there is a link", () => {
-    expect(validatePlantForm(withEcology("", "https://x.org"), false)).toBe("Ecology source 1 needs a title.");
+    // saving fills the title in
+    expect(validatePlantForm(withEcology("", "https://x.org"), false)).toBe("");
   });
 
   it("need a full web address as the link", () => {
@@ -198,5 +199,25 @@ describe("saving while a source is still being fetched", () => {
       sources: { ...EMPTY_FORM.sources, uses: [{ title: "", url: "https://x.org", fetching: true }] },
     };
     expect(validatePlantForm(form, false)).toBe("Still fetching details for Uses source 1. Try again in a moment.");
+  });
+});
+
+describe("saving a link that has no title", () => {
+  const rowsWith = (row: { title: string; url: string; description?: string }) => ({ ...EMPTY_FORM.sources, uses: [row] });
+
+  it("takes the page's title, keeping a summary already typed", async () => {
+    const filled = await withPreviews(rowsWith({ title: "", url: "https://x.org/a", description: "Mine" }), async () => ({
+      title: "Found",
+      description: "Theirs",
+      image: "",
+    }));
+    expect(filled.uses[0]).toMatchObject({ title: "Found", description: "Mine" });
+  });
+
+  it("takes the title from the link when the page cannot be read", async () => {
+    const filled = await withPreviews(rowsWith({ title: " ", url: "https://x.org/rain-tree" }), async () => {
+      throw new Error("blocked");
+    });
+    expect(filled.uses[0].title).toBe("Rain tree");
   });
 });

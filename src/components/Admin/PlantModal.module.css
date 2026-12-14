@@ -406,6 +406,12 @@
   border-radius: 8px;
 }
 
+.sourceStatus {
+  flex: 1 1 100%;
+  font-size: 13px;
+  color: var(--subtle);
+}
+
 .sourceError {
   color: #b42318;
   font-size: 13px;

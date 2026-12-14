@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { isWebUrl } from "../../lib/conservation";
-import { DESCRIPTION_LIMIT, logoUrl, siteName } from "../../lib/sources";
+import { DESCRIPTION_LIMIT, logoUrl, siteName, titleFromUrl } from "../../lib/sources";
 import { fetchLinkPreview } from "../../services/linkPreview";
 import styles from "./PlantModal.module.css";
 
@@ -13,6 +13,10 @@ export interface SourceRow {
   editing?: boolean;
   fetching?: boolean;
   error?: string;
+  /** The title was filled in, not typed, so it goes with the link it came from. */
+  auto?: boolean;
+  /** The link changed and its details have not been fetched yet. */
+  stale?: boolean;
 }
 
 interface Props {
@@ -22,6 +26,9 @@ interface Props {
   /** Given a function of the newest rows, so a slow fetch cannot undo other edits. */
   onChange: (update: (rows: SourceRow[]) => SourceRow[]) => void;
 }
+
+/** "www.x.org" is a link too. */
+const asLink = (text: string) => (/^www\./i.test(text) ? `https://${text}` : text);
 
 /** The sources of one section: one line each, with the boxes opened only to edit. */
 export default function SectionSources({ title, sources, onChange }: Props) {
@@ -36,14 +43,16 @@ export default function SectionSources({ title, sources, onChange }: Props) {
     onChange((rows) => rows.map((row) => (row.url === url ? { ...row, ...change(row) } : row)));
 
   const fetchDetails = async (url: string) => {
-    editLinked(url, () => ({ fetching: true, error: undefined }));
+    editLinked(url, () => ({ fetching: true, stale: false, error: undefined }));
     try {
       const found = await fetchLinkPreview(url);
       editLinked(url, (row) => {
-        const name = row.title.trim() ? row.title : found.title;
+        const typed = Boolean(row.title.trim()) && !row.auto;
+        const name = typed ? row.title : found.title || row.title;
         return {
           fetching: false,
           title: name,
+          auto: !typed,
           description: found.description.slice(0, DESCRIPTION_LIMIT),
           image: found.image,
           // a page without a title needs one typed
@@ -51,21 +60,34 @@ export default function SectionSources({ title, sources, onChange }: Props) {
         };
       });
     } catch (err) {
-      editLinked(url, () => ({ fetching: false, error: (err as Error).message, editing: true }));
+      const { message } = err as Error;
+      editLinked(url, (row) => {
+        const guess = !row.title.trim() || row.auto;
+        return {
+          fetching: false,
+          editing: true,
+          ...(guess && { title: titleFromUrl(url), auto: true }),
+          error: guess ? `${message} The title comes from the link.` : message,
+        };
+      });
     }
   };
 
   /** A link is fetched; other text (a book, say) is the title; nothing opens blank boxes. */
-  const add = () => {
-    const text = draft.trim();
+  const add = (typed = draft) => {
+    const text = typed.trim();
     setDraft("");
-    const url = /^www\./i.test(text) ? `https://${text}` : text;
+    const url = asLink(text);
     if (!text) onChange((rows) => [...rows, { title: "", url: "", editing: true }]);
     else if (isWebUrl(url)) {
       onChange((rows) => [...rows, { title: "", url }]);
       fetchDetails(url);
     } else onChange((rows) => [...rows, { title: text, url: "" }]);
   };
+
+  /** A new link in the opened boxes: what belonged to the old one goes. */
+  const relink = (index: number, row: SourceRow, url: string) =>
+    edit(index, { url, stale: true, image: undefined, error: undefined, ...(row.auto && { title: "", auto: false }) });
 
   const remove = (index: number) => (
     <button
@@ -113,27 +135,33 @@ export default function SectionSources({ title, sources, onChange }: Props) {
       <input
         className={styles.input}
         value={row.url}
-        // the thumbnail and any error belong to the old link
-        onChange={(e) => edit(i, { url: e.target.value, image: undefined, error: undefined })}
+        onChange={(e) => relink(i, row, e.target.value)}
+        // the details are fetched as soon as a link is pasted, or typed and left
+        onPaste={(e) => {
+          const url = asLink(e.clipboardData.getData("text").trim());
+          const { selectionStart, selectionEnd, value } = e.currentTarget;
+          if (row.fetching || !isWebUrl(url) || selectionStart !== 0 || selectionEnd !== value.length) return;
+          e.preventDefault();
+          relink(i, row, url);
+          fetchDetails(url);
+        }}
+        onBlur={() => {
+          const url = asLink(row.url.trim());
+          if (!row.stale || row.fetching || !isWebUrl(url)) return;
+          if (url !== row.url) edit(i, { url });
+          fetchDetails(url);
+        }}
         readOnly={row.fetching}
         placeholder="https://... (optional)"
         inputMode="url"
         aria-label={`${title} source ${i + 1} link`}
       />
-      <button
-        type="button"
-        className={styles.sourceFetch}
-        onClick={() => fetchDetails(row.url)}
-        disabled={!isWebUrl(row.url) || row.fetching}
-        aria-label={`Fetch details for ${title} source ${i + 1}`}
-      >
-        {row.fetching ? "Fetching…" : "Fetch details"}
-      </button>
       {remove(i)}
+      {row.fetching && <span className={styles.sourceStatus}>Fetching details…</span>}
       <input
         className={`${styles.input} ${styles.sourceWide}`}
         value={row.title}
-        onChange={(e) => edit(i, { title: e.target.value })}
+        onChange={(e) => edit(i, { title: e.target.value, auto: false })}
         placeholder="Title"
         aria-label={`${title} source ${i + 1} title`}
       />
@@ -155,9 +183,19 @@ export default function SectionSources({ title, sources, onChange }: Props) {
         </div>
       )}
       {row.error && (
-        <span role="alert" className={styles.sourceError}>
-          {row.error}
-        </span>
+        <>
+          <span role="alert" className={styles.sourceError}>
+            {row.error}
+          </span>
+          <button
+            type="button"
+            className={styles.sourceFetch}
+            onClick={() => fetchDetails(row.url)}
+            aria-label={`Try again for ${title} source ${i + 1}`}
+          >
+            Try again
+          </button>
+        </>
       )}
       <button
         type="button"
@@ -180,6 +218,13 @@ export default function SectionSources({ title, sources, onChange }: Props) {
           className={styles.input}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
+          // a pasted link needs no button: its title and summary are fetched at once
+          onPaste={(e) => {
+            const pasted = e.clipboardData.getData("text").trim();
+            if (draft.trim() || !isWebUrl(asLink(pasted))) return;
+            e.preventDefault();
+            add(pasted);
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter" && draft.trim()) add();
           }}
@@ -196,7 +241,7 @@ export default function SectionSources({ title, sources, onChange }: Props) {
           className={styles.sourceFetch}
           // keeps focus in the box, so leaving it does not add the source a second way
           onMouseDown={(e) => e.preventDefault()}
-          onClick={add}
+          onClick={() => add()}
         >
           Add
         </button>

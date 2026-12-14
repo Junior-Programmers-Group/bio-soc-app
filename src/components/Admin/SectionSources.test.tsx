@@ -89,10 +89,10 @@ describe("SectionSources", () => {
   });
 
   it("opens the boxes and says why when the details cannot be fetched", async () => {
-    vi.mocked(fetchLinkPreview).mockRejectedValue(new Error("Could not fetch. Type them in."));
+    vi.mocked(fetchLinkPreview).mockRejectedValue(new Error("Could not fetch."));
     render(<Form start={[]} />);
     add("https://a.org");
-    expect((await screen.findByRole("alert")).textContent).toBe("Could not fetch. Type them in.");
+    expect((await screen.findByRole("alert")).textContent).toBe("Could not fetch. The title comes from the link.");
     expect(field("1 link").value).toBe("https://a.org");
   });
 
@@ -107,23 +107,84 @@ describe("SectionSources", () => {
     await waitFor(() => expect(rows[0].title).toBe("Found"));
   });
 
-  it("refetches from the edit boxes, keeping the typed title and locking the link meanwhile", async () => {
+  it("fetches on leaving a changed link, keeping a typed title and locking the link meanwhile", async () => {
     let finish!: (value: Found) => void;
     vi.mocked(fetchLinkPreview).mockReturnValue(new Promise((resolve) => (finish = resolve)));
     render(<Form start={two} />);
     press("Edit Ecology source 2");
-    press("Fetch details for Ecology source 2");
+    type("2 link", "https://c.org");
+    fireEvent.blur(field("2 link"));
+    expect(fetchLinkPreview).toHaveBeenCalledWith("https://c.org");
     expect(field("2 link").readOnly).toBe(true);
+    expect(screen.getByText("Fetching details…")).toBeTruthy();
     finish(found);
     await waitFor(() => expect(rows[1]).toMatchObject({ title: "Mine", description: "Sum" }));
     expect(field("2 link").readOnly).toBe(false);
   });
 
-  it("cannot fetch without a web link, and drops the thumbnail when the link changes", () => {
+  it("does not fetch when a link is only clicked through, and has no button for it", () => {
+    render(<Form start={two} />);
+    press("Edit Ecology source 2");
+    fireEvent.blur(field("2 link"));
+    expect(fetchLinkPreview).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: /Fetch details|Try again/ })).toBeNull();
+  });
+
+  it("replaces a title it fetched itself when the link changes", async () => {
+    vi.mocked(fetchLinkPreview)
+      .mockResolvedValueOnce(found)
+      .mockResolvedValueOnce({ ...found, title: "Other" });
+    render(<Form start={[]} />);
+    add("https://x.org/a");
+    await waitFor(() => expect(rows[0].title).toBe("Found"));
+    press("Edit Ecology source 1");
+    type("1 link", "https://x.org/b");
+    fireEvent.blur(field("1 link"));
+    await waitFor(() => expect(field("1 title").value).toBe("Other"));
+  });
+
+  it("drops the thumbnail when the link changes", () => {
     render(<Form start={[{ title: "Book", url: "", image: "https://x.org/a.jpg" }]} />);
     press("Edit Ecology source 1");
-    expect((screen.getByRole("button", { name: "Fetch details for Ecology source 1" }) as HTMLButtonElement).disabled).toBe(true);
     type("1 link", "https://y.org");
     expect(rows[0].image).toBeUndefined();
+  });
+});
+
+describe("titles are filled in for the admin", () => {
+  afterEach(() => {
+    cleanup();
+    vi.mocked(fetchLinkPreview).mockReset();
+  });
+
+  it("fetches as soon as a link is pasted into the add box", async () => {
+    vi.mocked(fetchLinkPreview).mockResolvedValue(found);
+    render(<Form start={[]} />);
+    fireEvent.paste(addBox(), { clipboardData: { getData: () => " https://x.org/a " } });
+    await waitFor(() => expect(rows[0]).toMatchObject({ url: "https://x.org/a", title: "Found" }));
+    expect(addBox().value).toBe("");
+  });
+
+  it("fetches when a link is typed or pasted into the opened boxes", async () => {
+    vi.mocked(fetchLinkPreview).mockResolvedValue(found);
+    render(<Form start={[]} />);
+    press("Add");
+    type("1 link", "https://x.org/a");
+    fireEvent.blur(field("1 link"));
+    await waitFor(() => expect(field("1 title").value).toBe("Found"));
+    press("Add");
+    fireEvent.paste(field("2 link"), { clipboardData: { getData: () => "https://x.org/b" } });
+    await waitFor(() => expect(field("2 title").value).toBe("Found"));
+    expect(rows[1].url).toBe("https://x.org/b");
+  });
+
+  it("takes the title from the link when the site cannot be read, until a fetch works", async () => {
+    vi.mocked(fetchLinkPreview).mockRejectedValueOnce(new Error("No luck.")).mockResolvedValue(found);
+    render(<Form start={[]} />);
+    add("https://x.org/rain-tree");
+    expect((await screen.findByRole("alert")).textContent).toBe("No luck. The title comes from the link.");
+    expect(field("1 title").value).toBe("Rain tree");
+    press("Try again for Ecology source 1");
+    await waitFor(() => expect(field("1 title").value).toBe("Found"));
   });
 });

@@ -4,7 +4,7 @@ import { SECTION_KEYS, type SectionImages, type SectionKey } from "../../types/r
 import { habitOf } from "../../lib/growthHabit";
 import { denrOf, iucnOf, isWebUrl, iucnYearOf, FIRST_IUCN_YEAR } from "../../lib/conservation";
 import { categoryOf, type StatusKey } from "../../lib/status";
-import { SOURCE_KEYS, sourcesOf, type SourceKey } from "../../lib/sources";
+import { SOURCE_KEYS, sourcesOf, titleFromUrl, type SourceKey } from "../../lib/sources";
 import type { SourceRow } from "./SectionSources";
 import type { LinkPreview } from "../../services/linkPreview";
 
@@ -115,21 +115,29 @@ export const formFromPlant = (plant: Plant): PlantFormData => ({
 });
 
 /**
- * Sources whose summary and thumbnail were never fetched get them before saving.
- * A summary or picture the admin typed or cleared is left as it is, and a site
- * that cannot be fetched keeps its row unchanged.
+ * A linked source without a title gets the page's, and one whose summary and
+ * thumbnail were never fetched gets those, before saving. Anything the admin
+ * typed or cleared is left as it is. A page that cannot be read is named after
+ * its link.
  */
 export const withPreviews = async (
   sources: PlantFormData["sources"],
   preview: (url: string) => Promise<LinkPreview>
 ): Promise<PlantFormData["sources"]> => {
   const fill = async (row: SourceRow): Promise<SourceRow> => {
-    if (!isWebUrl(row.url) || row.description !== undefined || row.image !== undefined) return row;
+    if (!isWebUrl(row.url)) return row;
+    const untitled = !row.title.trim();
+    const unfetched = row.description === undefined && row.image === undefined;
+    if (!untitled && !unfetched) return row;
     try {
-      const { description, image } = await preview(row.url);
-      return { ...row, description, image };
+      const { title, description, image } = await preview(row.url);
+      return {
+        ...row,
+        ...(untitled && { title: title || titleFromUrl(row.url) }),
+        ...(unfetched && { description, image }),
+      };
     } catch {
-      return row;
+      return untitled ? { ...row, title: titleFromUrl(row.url) } : row;
     }
   };
   const filled = await Promise.all(SOURCE_KEYS.map(async (key) => [key, await Promise.all(sources[key].map(fill))]));
@@ -218,15 +226,14 @@ export const findProblem = (data: PlantFormData, isNew: boolean): FormProblem | 
 /** What is missing before the plant can be saved, or "" when it is ready. */
 export const validatePlantForm = (data: PlantFormData, isNew: boolean): string => findProblem(data, isNew)?.message ?? "";
 
-/** The first source row still loading, half-filled or badly linked. Blank rows are fine. */
+/** The first source row still loading or badly linked. Blank rows are fine. */
 const sourceProblem = (sources: PlantFormData["sources"]): FormProblem | null => {
   for (const key of SOURCE_KEYS) {
-    for (const [i, { title, url, fetching }] of sources[key].entries()) {
+    for (const [i, { url, fetching }] of sources[key].entries()) {
       if (!url.trim()) continue;
       const name = `${key[0].toUpperCase()}${key.slice(1)} source ${i + 1}`;
       const at = (message: string): FormProblem => ({ message, tab: "content", section: key, source: i });
       if (fetching) return at(`Still fetching details for ${name}. Try again in a moment.`);
-      if (!title.trim()) return at(`${name} needs a title.`);
       if (!isWebUrl(url)) return at(`${name}: the link must start with http:// or https://.`);
     }
   }

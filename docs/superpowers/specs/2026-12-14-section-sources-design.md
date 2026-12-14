@@ -54,3 +54,8 @@ Admins want bold, italics and lists in Overview, Morphology, Ecology, Distributi
 - Line breaks show as typed; a blank line starts a new paragraph.
 - Asterisks with a space beside them stay as asterisks.
 - The page builds the formatting as React elements, never as raw HTML.
+
+## Addendum: titles without typing (2026-12-14)
+
+The admin should not have to type a source's title. Pasting a link fetches at once, in the add box and in the opened boxes. A page that cannot be read is named after its link (and a later successful fetch replaces that name). Saving a link with no title fills it instead of refusing.
+There is no Fetch details button: a new or changed link is fetched by itself, and Try again shows only after a failure.
