@@ -374,6 +374,21 @@
   color: #fff;
 }
 
+/* The scanning library sets `position: relative` on the camera box, which would
+   shrink it to the video's own shape and leave the rest of the screen empty. */
+.mobile .camera {
+  position: absolute !important;
+}
+
+/* full width and the camera's own shape, enlarged on screen to fill the height */
+.mobile .camera video {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: auto !important;
+  transform: translateY(-50%) scale(var(--cover, 1));
+}
+
 .mobileTop {
   position: absolute;
   top: calc(16px + env(safe-area-inset-top));
@@ -413,18 +428,24 @@
   color: #fff;
 }
 
+/* the frame and hint shrink and move up on short screens, clear of the card */
+.mobile {
+  --frame: clamp(180px, calc(100dvh - 400px), 270px);
+  --frame-top: clamp(80px, calc(100dvh - var(--frame) - 200px), 210px);
+}
+
 .mobileFrame {
   position: absolute;
-  top: 210px;
+  top: var(--frame-top);
   left: 50%;
-  width: 270px;
-  height: 270px;
-  margin-left: -135px;
+  width: var(--frame);
+  height: var(--frame);
+  margin-left: calc(var(--frame) / -2);
 }
 
 .mobileHint {
   position: absolute;
-  top: 506px;
+  top: calc(var(--frame-top) + var(--frame) + 26px);
   left: 40px;
   right: 40px;
   text-align: center;

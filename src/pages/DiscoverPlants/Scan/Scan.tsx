@@ -1,9 +1,10 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import SiteHeader from "../../../components/Flora/SiteHeader";
 import PlantPhoto from "../../../components/Flora/PlantPhoto";
 import { useIsMobile } from "../../../hooks/useMediaQuery";
 import { useQrScanner } from "./useQrScanner";
+import { watchCover } from "./cameraCover";
 import styles from "./Scan.module.css";
 
 const CAMERA_ID = "qr-reader";
@@ -22,6 +23,11 @@ export default function Scan() {
     CAMERA_ID,
     isMobile
   );
+
+  useEffect(() => {
+    const camera = document.getElementById(CAMERA_ID);
+    if (isMobile && camera) return watchCover(camera);
+  }, [isMobile]);
 
   const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
