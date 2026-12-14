@@ -27,6 +27,10 @@ export default defineConfig({
             if (pkg.startsWith('pocketbase/')) {
               return 'vendor-pocketbase'
             }
+            // Only the admin's text boxes use the editor: keep it out of the files visitors load
+            if (/^(@tiptap\/|prosemirror-|orderedmap\/|rope-sequence\/|w3c-keyname\/|linkifyjs\/)/.test(pkg)) {
+              return 'vendor-editor'
+            }
             // Other vendors
             return 'vendor-other'
           }

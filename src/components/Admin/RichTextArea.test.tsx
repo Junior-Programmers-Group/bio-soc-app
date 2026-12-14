@@ -1,49 +1,57 @@
 import { useState } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import RichTextArea from "./RichTextArea";
 
+let saved = "";
 const Form = ({ start }: { start: string }) => {
   const [value, setValue] = useState(start);
-  return <RichTextArea label="Overview" value={value} onChange={setValue} />;
+  return (
+    <RichTextArea
+      label="Overview"
+      value={value}
+      onChange={(next) => {
+        saved = next;
+        setValue(next);
+      }}
+    />
+  );
 };
 
-const box = () => screen.getByLabelText("Overview") as HTMLTextAreaElement;
+const box = () => screen.getByRole("textbox", { name: "Overview" });
+const key = (name: string) => fireEvent.keyDown(box(), { key: name, ctrlKey: true });
 const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 
 describe("RichTextArea", () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    saved = "";
+  });
 
-  it("formats the selection from the buttons and keeps it selected", () => {
-    render(<Form start="a big tree" />);
-    box().setSelectionRange(2, 5);
+  it("shows bold, italics and lists, not their markers", () => {
+    render(<Form start={"**big** *tree*\n\n- shade"} />);
+    expect(box().querySelector("strong")!.textContent).toBe("big");
+    expect(box().querySelector("em")!.textContent).toBe("tree");
+    expect(box().querySelector("li")!.textContent).toBe("shade");
+    expect(box().textContent).not.toContain("*");
+  });
+
+  it("saves what the buttons and keys do, in the same plain text", async () => {
+    render(<Form start="big tree" />);
+    key("a");
     press("Bold");
-    expect(box().value).toBe("a **big** tree");
-    expect([box().selectionStart, box().selectionEnd]).toEqual([4, 7]);
-    press("Italic");
-    expect(box().value).toBe("a ***big*** tree");
+    expect(saved).toBe("**big tree**");
+    key("i");
+    expect(saved).toBe("***big tree***");
     press("Bulleted list");
-    expect(box().value).toBe("- a ***big*** tree");
+    expect(saved).toBe("- ***big tree***");
     press("Numbered list");
-    expect(box().value).toBe("1. a ***big*** tree");
+    expect(saved).toBe("1. ***big tree***");
+    await waitFor(() => expect(screen.getByRole("button", { name: "Bold" }).getAttribute("aria-pressed")).toBe("true"));
   });
 
-  it("answers Ctrl+B and Ctrl+I", () => {
-    render(<Form start="big" />);
-    box().setSelectionRange(0, 3);
-    fireEvent.keyDown(box(), { key: "b", ctrlKey: true });
-    expect(box().value).toBe("**big**");
-    fireEvent.keyDown(box(), { key: "i", metaKey: true });
-    expect(box().value).toBe("***big***");
-  });
-
-  it("previews the page formatting and returns to the text", () => {
-    render(<Form start="**big**" />);
-    press("Preview");
-    expect(screen.queryByLabelText("Overview")).toBeNull();
-    expect(screen.getByText("big").tagName).toBe("STRONG");
-    expect((screen.getByRole("button", { name: "Bold" }) as HTMLButtonElement).disabled).toBe(true);
-    press("Preview");
-    expect(box().value).toBe("**big**");
+  it("changes nothing until the admin edits", () => {
+    render(<Form start={"Uses:\n- shade"} />);
+    expect(saved).toBe("");
   });
 });

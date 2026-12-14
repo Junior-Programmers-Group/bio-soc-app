@@ -59,3 +59,7 @@ Admins want bold, italics and lists in Overview, Morphology, Ecology, Distributi
 
 The admin should not have to type a source's title. Pasting a link fetches at once, in the add box and in the opened boxes. A page that cannot be read is named after its link (and a later successful fetch replaces that name). Saving a link with no title fills it instead of refusing.
 There is no Fetch details button: a new or changed link is fetched by itself, and Try again shows only after a failure.
+
+## Addendum: see the formatting while typing (approved 2026-12-14)
+
+The markers made long descriptions hard to read. The section box is now a Tiptap editor limited to bold, italic, the two lists and line breaks. It loads from and saves to the same plain text, so no HTML is stored and the plant page is unchanged. There is no Preview button. The editor's code is in its own file that only the admin screen loads.
