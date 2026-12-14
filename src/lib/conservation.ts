@@ -55,6 +55,18 @@ export const isWebUrl = (value?: string): boolean => {
   }
 };
 
+/** PDF of each DENR Administrative Order we have a copy of, by order number. Add a new order here. */
+const DENR_ORDER_PDFS: Record<string, string> = {
+  "2026-20": "https://apidb.denr.gov.ph/infores/uploads/DAO-2026-20.pdf",
+  "2017-11": "https://elibrary.bmb.gov.ph/elibrary/wp-content/uploads/2023/05/dao2017-11.pdf",
+};
+
+/** The PDF of the order named in a free text source such as "DENR DAO No. 2026-20", or null. */
+export const denrOrderUrl = (source: string): string | null => {
+  const order = source.match(/(?<!\d)\d{4}[-–]\d+/)?.[0].replace("–", "-");
+  return (order && DENR_ORDER_PDFS[order]) || null;
+};
+
 export interface ConservationView {
   global: {
     /** The IUCN category, or null when none is recorded (shown as "Not available"). */
