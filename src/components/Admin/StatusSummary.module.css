@@ -34,7 +34,7 @@
 .slice {
   flex-basis: 0;
   min-width: 6px;
-  background: var(--s-dot);
+  background: var(--s-bar);
 }
 
 .legend {

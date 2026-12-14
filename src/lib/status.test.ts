@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { denrStatus, plantStatus } from "./status";
+import { denrStatus, plantStatus, statusOf } from "./status";
 
 describe("plantStatus", () => {
   it("reads the IUCN code, not the old status text", () => {
@@ -32,5 +32,24 @@ describe("denrStatus", () => {
 
   it("uses the same colours as IUCN for CR, EN and VU", () => {
     expect(denrStatus({ denrClassification: "EN" }).className).toBe(plantStatus({ iucnCategory: "EN" }).className);
+  });
+});
+
+describe("statuses that used to share one grey", () => {
+  it("each have their own look", () => {
+    const looks = [
+      plantStatus({}), // not recorded
+      plantStatus({ iucnCategory: "NE" }),
+      plantStatus({ iucnCategory: "DD" }),
+      denrStatus({ denrClassification: "OTS" }),
+      denrStatus({ denrClassification: "OWS" }),
+    ].map((status) => status.className);
+    expect(new Set(looks).size).toBe(5);
+  });
+
+  it("look the same by name, as the drop-downs read them", () => {
+    expect(statusOf("Other Threatened Species").className).toBe(denrStatus({ denrClassification: "OTS" }).className);
+    expect(statusOf("Other Wildlife Species").className).toBe(denrStatus({ denrClassification: "OWS" }).className);
+    expect(statusOf("Not recorded").className).toBe(denrStatus({}).className);
   });
 });
