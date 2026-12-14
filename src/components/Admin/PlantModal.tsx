@@ -11,6 +11,9 @@ import Dropdown from "../Flora/Dropdown";
 import type { Plant } from "../../types/plant";
 import { MAX_SECTION_PHOTOS, SECTION_KEYS, type SectionKey } from "../../types/records";
 import SectionPhotos from "./SectionPhotos";
+import SectionSources, { type SourceRow } from "./SectionSources";
+import type { SourceKey } from "../../lib/sources";
+import { fetchLinkPreview } from "../../services/linkPreview";
 import {
   EMPTY_FORM,
   formFromPlant,
@@ -19,6 +22,7 @@ import {
   payloadFromForm,
   validateImage,
   validatePlantForm,
+  withPreviews,
   type PlantFormData,
 } from "./plantForm";
 import styles from "./PlantModal.module.css";
@@ -94,6 +98,9 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
       };
     });
 
+  const setSources = (key: SourceKey, update: (rows: SourceRow[]) => SourceRow[]) =>
+    setForm((current) => ({ ...current, sources: { ...current.sources, [key]: update(current.sources[key]) } }));
+
   const save = async () => {
     const problem = validatePlantForm(form, isNew);
     if (problem) return onError(problem);
@@ -101,10 +108,11 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
     setSaving(true);
     try {
       const image = form.imageFile ?? undefined;
+      const complete = { ...form, sources: await withPreviews(form.sources, fetchLinkPreview) };
       if (plant) {
-        await updatePlant(plant.id, payloadFromForm(form), image, imagesFromForm(form));
+        await updatePlant(plant.id, payloadFromForm(complete), image, imagesFromForm(form));
       } else {
-        await createPlant(payloadFromForm(form, nextSpecimenCode(plants)), image, imagesFromForm(form));
+        await createPlant(payloadFromForm(complete, nextSpecimenCode(plants)), image, imagesFromForm(form));
       }
       onSaved(splitCommonNames(form.commonName).name);
     } catch (err) {
@@ -302,6 +310,7 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
               onChange={(e) => set("notes", e.target.value)}
             />
           </label>
+          <SectionSources title="Overview" sources={form.sources.overview} onChange={(update) => setSources("overview", update)} />
 
           <button type="button" className={styles.more} onClick={() => setMoreOpen((open) => !open)} aria-expanded={moreOpen}>
             <i className={`bi ${moreOpen ? "bi-dash-circle" : "bi-plus-circle"}`}></i>
@@ -327,6 +336,7 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
                     onAdd={(files) => addSectionPhotos(key, files)}
                     onRemove={(index) => removeSectionPhoto(key, index)}
                   />
+                  <SectionSources title={title} sources={form.sources[key]} onChange={(update) => setSources(key, update)} />
                 </div>
               );
             })}

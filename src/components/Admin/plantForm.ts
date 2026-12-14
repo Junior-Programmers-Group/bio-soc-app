@@ -4,6 +4,9 @@ import { SECTION_KEYS, type SectionImages, type SectionKey } from "../../types/r
 import { habitOf } from "../../lib/growthHabit";
 import { denrOf, iucnOf, isWebUrl, iucnYearOf, FIRST_IUCN_YEAR } from "../../lib/conservation";
 import { categoryOf, type StatusKey } from "../../lib/status";
+import { SOURCE_KEYS, sourcesOf, type SourceKey } from "../../lib/sources";
+import type { SourceRow } from "./SectionSources";
+import type { LinkPreview } from "../../services/linkPreview";
 
 /** A section photo in the form: stored ones have a `name`, newly chosen ones a `file`. */
 export interface FormPhoto {
@@ -47,7 +50,14 @@ export interface PlantFormData {
   sectionPhotos: Partial<Record<SectionKey, FormPhoto[]>>;
   /** Names of stored photos taken off in this form. */
   removedPhotos: Partial<Record<SectionKey, string[]>>;
+  /** Source rows of each section, including blank ones still being typed. */
+  sources: Record<SourceKey, SourceRow[]>;
 }
+
+const sourceRows = (sources: Plant["sources"]) =>
+  Object.fromEntries(
+    SOURCE_KEYS.map((key) => [key, (sources?.[key] ?? []).map((source) => ({ ...source, url: source.url ?? "" }))])
+  ) as PlantFormData["sources"];
 
 export const EMPTY_FORM: PlantFormData = {
   commonName: "",
@@ -73,6 +83,7 @@ export const EMPTY_FORM: PlantFormData = {
   imagePreview: "",
   sectionPhotos: {},
   removedPhotos: {},
+  sources: sourceRows({}),
 };
 
 /** Fill the form from an existing plant. */
@@ -100,7 +111,30 @@ export const formFromPlant = (plant: Plant): PlantFormData => ({
   imagePreview: plant.image ?? "",
   sectionPhotos: { ...plant.sectionPhotos },
   removedPhotos: {},
+  sources: sourceRows(plant.sources),
 });
+
+/**
+ * Sources whose summary and thumbnail were never fetched get them before saving.
+ * A summary or picture the admin typed or cleared is left as it is, and a site
+ * that cannot be fetched keeps its row unchanged.
+ */
+export const withPreviews = async (
+  sources: PlantFormData["sources"],
+  preview: (url: string) => Promise<LinkPreview>
+): Promise<PlantFormData["sources"]> => {
+  const fill = async (row: SourceRow): Promise<SourceRow> => {
+    if (!isWebUrl(row.url) || row.description !== undefined || row.image !== undefined) return row;
+    try {
+      const { description, image } = await preview(row.url);
+      return { ...row, description, image };
+    } catch {
+      return row;
+    }
+  };
+  const filled = await Promise.all(SOURCE_KEYS.map(async (key) => [key, await Promise.all(sources[key].map(fill))]));
+  return Object.fromEntries(filled) as PlantFormData["sources"];
+};
 
 /** What the form saves. The image is passed to the service separately. */
 export const payloadFromForm = (data: PlantFormData, code?: string): PlantInput => ({
@@ -123,6 +157,7 @@ export const payloadFromForm = (data: PlantFormData, code?: string): PlantInput 
   ecology: data.ecology,
   distribution: data.distribution,
   uses: data.uses,
+  sources: sourcesOf(data.sources),
   code,
 });
 
@@ -163,6 +198,19 @@ export const validatePlantForm = (data: PlantFormData, isNew: boolean): string =
   if (data.iucnYear.trim() && iucnYearOf(data.iucnYear) === null)
     return `The IUCN assessment year must be a year from ${FIRST_IUCN_YEAR} to now, or left empty.`;
   if (data.iucnUrl.trim() && !isWebUrl(data.iucnUrl)) return "The IUCN reference must be a web address starting with http:// or https://.";
+  return sourceProblem(data.sources);
+};
+
+/** The first half-filled or badly linked source row, or "". Blank rows are fine. */
+const sourceProblem = (sources: PlantFormData["sources"]): string => {
+  for (const key of SOURCE_KEYS) {
+    for (const [i, { title, url }] of sources[key].entries()) {
+      if (!url.trim()) continue;
+      const name = `${key[0].toUpperCase()}${key.slice(1)} source ${i + 1}`;
+      if (!title.trim()) return `${name} needs a title.`;
+      if (!isWebUrl(url)) return `${name}: the link must start with http:// or https://.`;
+    }
+  }
   return "";
 };
 

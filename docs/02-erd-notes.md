@@ -16,7 +16,7 @@ The backend is PocketBase (`https://jpg-services.nddu.edu.ph/pb-biosoc`). Each e
 | FAMILY | order | N:1 Order | name, description, date_discovered |
 | GENUS | family | N:1 Family | name, description |
 | SPECIES | genus | N:1 Genus | commonName, scientificName, author, year, conservationStatus (old), growthHabit, iucnCategory, iucnYear, iucnUrl, denrClassification, denrDao, denrListing, notes, field (image file) |
-| DETAILS | species | 1:1 Species | morphology, ecology, distribution, uses |
+| DETAILS | species | 1:1 Species | morphology, ecology, distribution, uses, sources (JSON: title and optional link per section, including the overview) |
 | USERS | none | none | email, password, verified, isAdmin (the legacy `role` field is no longer used) |
 
 Taxonomy is a strict chain: Domain, Kingdom, Phylum, Class, Order, Family, Genus, Species. Each level has one parent. The app walks this chain with a single nested expand when loading plants (`species.genus.family.order.class.phylum.kingdom.domain`).

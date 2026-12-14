@@ -9,6 +9,7 @@ import {
 import { clearPlantCache } from "./plantService";
 import { errorMessage } from "./errors";
 import { denrOf, iucnOf, iucnYearOf } from "../lib/conservation";
+import { sourcesOf } from "../lib/sources";
 
 /** A species row joined with its `details` row. */
 export interface PlantRecord extends SpeciesRecord, Partial<PlantDetailsInput> {}
@@ -36,12 +37,34 @@ export interface PlantInput extends Partial<PlantDetailsInput> {
   notes?: string;
 }
 
+const hasSources = (details: PlantDetailsInput) => Object.keys(details.sources ?? {}).length > 0;
+
+/**
+ * Stop before anything is written when the database cannot keep the sources,
+ * so no photo is uploaded twice and no half-made plant is left behind.
+ */
+async function assertSourcesCanBeStored(details: PlantDetailsInput): Promise<void> {
+  if (!hasSources(details)) return;
+  const { items } = await pb.collection("details").getList<DetailsRecord>(1, 1, { requestKey: null });
+  if (items.length > 0 && !("sources" in items[0])) {
+    throw new Error(`Nothing was saved: ${new SourcesNotStoredError().message}. Remove the sources to save the rest.`);
+  }
+}
+
 const detailsOf = (data: PlantInput): PlantDetailsInput => ({
   morphology: data.morphology ?? "",
   ecology: data.ecology ?? "",
   distribution: data.distribution ?? "",
   uses: data.uses ?? "",
+  ...(data.sources !== undefined && { sources: sourcesOf(data.sources) }),
 });
+
+/** The database has no `sources` field, so PocketBase dropped what was entered. */
+class SourcesNotStoredError extends Error {
+  constructor() {
+    super('the database has no "sources" field yet (see docs/07-pocketbase-setup.md)');
+  }
+}
 
 /** Request body for the `species` collection. Only real schema fields are sent. */
 const speciesBody = (data: PlantInput, imageFile?: File): FormData | Record<string, unknown> => {
@@ -88,7 +111,9 @@ const detailsBody = (
   if (changed.length === 0) return fields;
 
   const form = new FormData();
-  Object.entries(fields).forEach(([key, value]) => form.append(key, value));
+  Object.entries(fields).forEach(([key, value]) =>
+    form.append(key, typeof value === "string" ? value : JSON.stringify(value))
+  );
   // PocketBase: "name+" adds files to a field, "name-" deletes the named ones
   changed.forEach((key) => {
     images[key]?.remove.forEach((name) => form.append(`${key}Image-`, name));
@@ -108,11 +133,14 @@ async function saveDetails(
     requestKey: null,
   });
 
-  if (existing.items.length > 0) {
-    await pb.collection("details").update(existing.items[0].id, detailsBody(plantId, details, images));
-  } else {
-    await pb.collection("details").create(detailsBody(plantId, details, images));
-  }
+  const body = detailsBody(plantId, details, images);
+  const saved =
+    existing.items.length > 0
+      ? await pb.collection("details").update<DetailsRecord>(existing.items[0].id, body)
+      : await pb.collection("details").create<DetailsRecord>(body);
+
+  // PocketBase silently drops unknown fields; only reached when there was no row to check first
+  if (hasSources(details) && !("sources" in saved)) throw new SourcesNotStoredError();
 }
 
 /**
@@ -124,6 +152,8 @@ export async function createPlant(
   imageFile?: File,
   sectionImages: SectionImages = {}
 ): Promise<PlantRecord> {
+  await assertSourcesCanBeStored(detailsOf(data));
+
   try {
     const record = await pb.collection("species").create<SpeciesRecord>(speciesBody(data, imageFile));
 
@@ -157,12 +187,18 @@ export async function updatePlant(
   imageFile?: File,
   sectionImages: SectionImages = {}
 ): Promise<PlantRecord> {
+  await assertSourcesCanBeStored(detailsOf(data));
+
   try {
     const record = await pb.collection("species").update<SpeciesRecord>(id, speciesBody(data, imageFile));
 
     try {
       await saveDetails(id, detailsOf(data), sectionImages);
     } catch (detailsError) {
+      // everything else in the details row was stored
+      if (detailsError instanceof SourcesNotStoredError) {
+        throw new Error(`Everything except the sources was saved: ${detailsError.message}.`);
+      }
       throw new Error(
         `The plant information was saved, but the description sections ` +
           `(morphology, ecology, distribution, uses) were not: ${errorMessage(detailsError)}. ` +
@@ -203,6 +239,7 @@ export async function deletePlant(id: string): Promise<void> {
           ecology: row.ecology ?? "",
           distribution: row.distribution ?? "",
           uses: row.uses ?? "",
+          ...(row.sources != null && { sources: row.sources }),
         })
       )
     );

@@ -241,3 +241,70 @@
   font-weight: 600;
   color: var(--muted);
 }
+
+.sources {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.sourceRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.sourceRow input {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.sourceRow .sourceWide {
+  flex: 1 1 100%;
+  width: 100%;
+}
+
+.sourceFetch {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--primary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0 12px;
+  min-height: 36px;
+}
+
+.sourceFetch:disabled {
+  color: var(--subtle);
+  cursor: default;
+}
+
+.sourceThumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sourceThumb img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.sourceError {
+  color: #b42318;
+  font-size: 13px;
+}
+
+.sourceRemove {
+  border: 0;
+  background: none;
+  color: var(--subtle);
+  cursor: pointer;
+  padding: 0 8px;
+}

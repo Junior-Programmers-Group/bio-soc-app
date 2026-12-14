@@ -23,7 +23,7 @@ vi.mock("../back-end/db", () => {
       calls.push(`${name}.delete:${id}`);
       if (name === "species" && state.speciesDeleteFails) throw new Error("locked");
     }),
-    getList: vi.fn(async () => ({ items: [] })),
+    getList: vi.fn(async () => ({ items: name === "details" ? state.detailRows : [] })),
     getFullList: vi.fn(async () => (name === "details" ? state.detailRows : [])),
   });
   return { default: { collection, filter: (q: string) => q } };
@@ -118,5 +118,53 @@ describe("deletePlant", () => {
     state.speciesDeleteFails = true;
     await expect(deletePlant("plant1plant1plan")).rejects.toThrow("locked");
     expect(calls).toEqual(["details.delete:d1", "species.delete:plant1plant1plan", "details.create"]);
+  });
+});
+
+describe("section sources", () => {
+  const sources = { ecology: [{ title: "Flora of Manila" }] };
+
+  it("are saved with the plant details", async () => {
+    await createPlant({ commonName: "Narra", sources });
+    expect(detailBodies[0]).toMatchObject({ sources });
+  });
+
+  it("go as JSON when photos are sent too", async () => {
+    const add = [new File(["x"], "leaf.png", { type: "image/png" })];
+    // the mock cannot echo a FormData body, so the save reports the sources as not stored
+    await createPlant({ commonName: "Narra", sources }, undefined, { ecology: { add, remove: [] } }).catch(() => {});
+    expect((detailBodies[0] as FormData).get("sources")).toBe(JSON.stringify(sources));
+  });
+
+  it("report an error when the database did not store them", async () => {
+    // the update mock answers without a `sources` property, like a database without the field
+    state.detailRows = [{ id: "d1", species: "plant1plant1plan" }];
+    await expect(updatePlant("plant1plant1plan", { commonName: "Narra", sources })).rejects.toThrow(
+      /Nothing was saved.*"sources" field/
+    );
+  });
+
+  it("do not cause an error when there are none", async () => {
+    state.detailRows = [{ id: "d1", species: "plant1plant1plan" }];
+    await expect(updatePlant("plant1plant1plan", { commonName: "Narra", sources: {} })).resolves.toBeTruthy();
+  });
+
+  it("come back when a delete fails", async () => {
+    state.detailRows = [{ id: "d1", species: "plant1plant1plan", sources: sources as unknown as string }];
+    state.speciesDeleteFails = true;
+    await expect(deletePlant("plant1plant1plan")).rejects.toThrow("locked");
+    expect(detailBodies[0]).toMatchObject({ sources });
+  });
+
+  it("stop before anything is written when the database has no field for them", async () => {
+    state.detailRows = [{ id: "d1", species: "plant1plant1plan" }];
+    const add = [new File(["x"], "leaf.png", { type: "image/png" })];
+    const images = { ecology: { add, remove: [] } };
+
+    await expect(createPlant({ commonName: "Narra", sources }, undefined, images)).rejects.toThrow(/Nothing was saved/);
+    await expect(updatePlant("plant1plant1plan", { commonName: "Narra", sources }, undefined, images)).rejects.toThrow(
+      /Nothing was saved/
+    );
+    expect(calls).toEqual([]);
   });
 });

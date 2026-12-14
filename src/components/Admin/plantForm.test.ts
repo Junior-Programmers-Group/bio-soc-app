@@ -9,6 +9,7 @@ import {
   toggledStatus,
   validateImage,
   validatePlantForm,
+  withPreviews,
 } from "./plantForm";
 
 const plant = (over: Partial<Plant>): Plant => ({ id: "p1", commonName: "Narra", scientificName: "Pterocarpus indicus", ...over });
@@ -138,5 +139,52 @@ describe("toggledStatus", () => {
     expect(toggledStatus("Extinct")).toBe("EX");
     expect(toggledStatus("Critically Endangered")).toBe("CR");
     expect(toggledStatus("unknown")).toBeNull();
+  });
+});
+
+describe("section sources", () => {
+  const ready = { ...EMPTY_FORM, commonName: "Narra", genus: "g1" };
+  const withEcology = (title: string, url: string) => ({ ...ready, sources: { ...ready.sources, ecology: [{ title, url }] } });
+
+  it("are loaded into rows, and blank rows are not saved", () => {
+    const form = formFromPlant(plant({ sources: { uses: [{ title: "PROSEA" }] } }));
+    expect(form.sources.uses).toEqual([{ title: "PROSEA", url: "" }]);
+    expect(form.sources.ecology).toEqual([]);
+    form.sources.uses.push({ title: " ", url: "" });
+    expect(payloadFromForm(form).sources).toEqual({ uses: [{ title: "PROSEA" }] });
+  });
+
+  it("need a title when there is a link", () => {
+    expect(validatePlantForm(withEcology("", "https://x.org"), false)).toBe("Ecology source 1 needs a title.");
+  });
+
+  it("need a full web address as the link", () => {
+    expect(validatePlantForm(withEcology("ICRAF", "worldagroforestry.org/x"), false)).toBe(
+      "Ecology source 1: the link must start with http:// or https://."
+    );
+    expect(validatePlantForm(withEcology("ICRAF", "javascript:alert(1)"), false)).toMatch(/must start with/);
+    expect(validatePlantForm(withEcology("Flora of Manila", ""), false)).toBe("");
+  });
+});
+
+describe("withPreviews", () => {
+  const found = { title: "Found", description: "Sum", image: "https://x.org/a.jpg" };
+  const rows = (ecology: Array<{ title: string; url: string; description?: string; image?: string }>) => ({ ...EMPTY_FORM.sources, ecology });
+
+  it("fills linked sources that were never fetched, keeping their titles", async () => {
+    const result = await withPreviews(rows([{ title: "Mine", url: "https://x.org" }]), async () => found);
+    expect(result.ecology).toEqual([{ title: "Mine", url: "https://x.org", description: "Sum", image: "https://x.org/a.jpg" }]);
+  });
+
+  it("leaves alone books, and anything the admin has already filled or cleared", async () => {
+    const kept = [{ title: "Book", url: "" }, { title: "A", url: "https://a.org", description: "" }, { title: "B", url: "https://b.org", image: "https://b.org/i.jpg" }];
+    const result = await withPreviews(rows(kept), async () => found);
+    expect(result.ecology).toEqual(kept);
+  });
+
+  it("keeps the row when a site cannot be fetched", async () => {
+    const kept = [{ title: "Mine", url: "https://x.org" }];
+    const result = await withPreviews(rows(kept), async () => Promise.reject(new Error("blocked")));
+    expect(result.ecology).toEqual(kept);
   });
 });

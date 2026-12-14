@@ -1,0 +1,32 @@
+# Sources on plant profile sections
+
+Status: approved in conversation, 2026-12-14.
+
+## Intent
+The BioSociety wants plant profiles to show where each section's information comes from, like the source chips in an AI search answer.
+
+## Goals
+- A chip at the end of Overview, Morphology, Ecology, Distribution and Uses, naming the first source and how many more ("worldagroforestry.org +2").
+- Click or tap opens the list (no hover on phones). Each entry shows the site name and the title; an entry with a link opens it in a new tab.
+- Admins enter a title and an optional link for each source. Books and journals work without a link.
+- A section without sources shows no chip.
+
+## Not included
+Numbered `[1]` citations.
+
+## Approaches
+1. One numbered list per plant: shared sources typed once, but admins manage `[n]` numbers in the text.
+2. **A list per section (picked):** matches BioSoc's example, nothing to number; a shared source is typed again.
+
+For entry: **title and optional link (picked)** over link only, which would show bare addresses unless server code fetched titles.
+
+## How
+- One new JSON field `sources` on the PocketBase `details` collection: `{ "overview": [{ "title": "...", "url": "..." }], "morphology": [], ... }`. Overview text stays in `species.notes`; only its sources live in `details`. (Not named `references`, which is an SQL keyword.)
+- Links are only used when they are `http` or `https`.
+- The field must be added to the live PocketBase before admins can save sources. PocketBase silently drops unknown fields, so the app reports an error if sources were entered but not stored.
+
+## Added 2026-12-14: logo, summary and thumbnail
+- The site icon comes from Google's favicon service.
+- A "Fetch details" button in the admin form asks Jina Reader (`r.jina.ai`) for the title, summary and thumbnail; the admin can edit them. Microlink was considered but its free tier allows 5 requests a day.
+- Stored in the same `sources` JSON: `description` (up to 200 characters) and `image` (https only). Thumbnails are linked from the other site, not copied.
+- The plant list loads `details` 2 rows at a time, to stay under the web server's ~32 KB reply cut-off.
