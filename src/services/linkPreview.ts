@@ -30,9 +30,15 @@ const firstParagraph = (content: string) =>
     // menus, headings, tables and keyword lists have no sentence in them
     .find((text) => text.length >= 60 && !/^[#|>-]/.test(text) && /\.(\s|$)/.test(text) && !/cookie|privacy/i.test(text)) ?? "";
 
-/** The first photo in a page, asked for over https. */
+/** The first photo a page shows, or links to without any words, asked for over https. */
 const firstPhoto = (content: string) =>
-  /!\[[^\]]*\]\((https?:\/\/[^)\s]+\.(?:jpe?g|png|webp))\)/i.exec(content)?.[1].replace(/^http:/, "https:") ?? "";
+  /(?:!\[[^\]]*\]|\[\])\((https?:\/\/[^)\s]+?\.(?:jpe?g|png|webp)(?:\?[^)\s]*)?)(?:\s+"[^"]*")?\)/i
+    .exec(content)?.[1]
+    .replace(/^http:/, "https:") ?? "";
+
+/** The first https address among a page's details of these names. */
+const pictureIn = (meta: Record<string, unknown>, ...names: string[]) =>
+  names.flatMap((name) => [meta[name]].flat()).map(textOf).find((address) => address.startsWith("https://")) ?? "";
 
 export async function fetchLinkPreview(url: string): Promise<LinkPreview> {
   if (!isWebUrl(url)) throw new Error(FAILED);
@@ -48,11 +54,13 @@ export async function fetchLinkPreview(url: string): Promise<LinkPreview> {
   const data = response.ok ? (await response.json().catch(() => null))?.data : null;
   const meta = data?.metadata ?? {};
   const description = textOf(data?.description) || textOf(meta.description) || textOf(meta["og:description"]);
-  const picture = [meta["og:image"]].flat().map(textOf).find((address) => address.startsWith("https://")) ?? "";
+  const picture = pictureIn(meta, "og:image");
+  // often a site's general banner, so a photo on the page is preferred to it
+  const spare = pictureIn(meta, "og:image:secure_url", "og:image:url");
   const title = textOf(data?.title);
 
   // a blocked page comes back with a warning and only the block notice as its title
   if (!title || (data.warning && !description && !picture)) throw new Error(FAILED);
   const content = textOf(data.content);
-  return { title, description: description || firstParagraph(content), image: picture || firstPhoto(content) };
+  return { title, description: description || firstParagraph(content), image: picture || firstPhoto(content) || spare };
 }
