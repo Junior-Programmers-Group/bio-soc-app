@@ -42,3 +42,15 @@ The source boxes made the plant form too long.
 - The form has three tabs: Basics, Conservation, Content. Content shows one section at a time and marks the sections that have something.
 - A save that is refused opens the tab holding the problem. Saving waits for details still being fetched.
 - The public plant page does not change.
+
+## Addendum: text formatting in the sections (approved 2026-12-14)
+
+Admins want bold, italics and lists in Overview, Morphology, Ecology, Distribution and Uses.
+
+**Approaches:** (a) a toolbar that puts simple markers in plain text: no database change, no new library, no HTML stored; admins see the markers. (b) a Word-style editor: friendlier, but adds a library and stores HTML that must be cleaned. Chosen: (a).
+
+- `**bold**`, `*italic*`, lines starting `- ` (or `• `) and `1. `. No underline, fonts, colours or sizes.
+- Buttons: Bold, Italic, Bulleted list, Numbered list, Preview. Ctrl+B and Ctrl+I work.
+- Line breaks show as typed; a blank line starts a new paragraph.
+- Asterisks with a space beside them stay as asterisks.
+- The page builds the formatting as React elements, never as raw HTML.

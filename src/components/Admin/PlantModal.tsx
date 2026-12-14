@@ -10,6 +10,7 @@ import StatusSelect from "../Flora/StatusSelect";
 import Dropdown from "../Flora/Dropdown";
 import type { Plant } from "../../types/plant";
 import { MAX_SECTION_PHOTOS, type SectionKey } from "../../types/records";
+import RichTextArea from "./RichTextArea";
 import SectionPhotos from "./SectionPhotos";
 import SectionSources, { type SourceRow } from "./SectionSources";
 import { SOURCE_KEYS, type SourceKey } from "../../lib/sources";
@@ -361,15 +362,7 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
                 </button>
               ))}
             </div>
-            <label className={styles.field}>
-              {sectionTitle(section)}
-              <textarea
-                className={styles.textarea}
-                rows={6}
-                value={form[textKey]}
-                onChange={(e) => set(textKey, e.target.value)}
-              />
-            </label>
+            <RichTextArea label={sectionTitle(section)} value={form[textKey]} onChange={(text) => set(textKey, text)} />
             {section !== "overview" && (
               <SectionPhotos
                 title={sectionTitle(section)}

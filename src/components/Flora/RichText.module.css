@@ -1,0 +1,22 @@
+.prose {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-wrap: break-word;
+}
+
+.prose p,
+.prose ul,
+.prose ol {
+  margin: 0;
+}
+
+.prose ul {
+  padding-left: 22px;
+  list-style: disc;
+}
+
+.prose ol {
+  padding-left: 22px;
+  list-style: decimal;
+}

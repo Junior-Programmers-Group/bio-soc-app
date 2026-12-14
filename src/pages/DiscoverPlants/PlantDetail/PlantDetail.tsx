@@ -13,6 +13,7 @@ import { useIsMobile } from "../../../hooks/useMediaQuery";
 import SectionGallery from "./SectionGallery";
 import PhotoViewer from "./PhotoViewer";
 import styles from "./PlantDetail.module.css";
+import RichText from "../../../components/Flora/RichText";
 import SourceChip from "./SourceChip";
 import type { Source, SourceKey } from "../../../lib/sources";
 
@@ -253,10 +254,7 @@ export default function PlantDetail() {
                     <i className={`bi ${open ? "bi-dash" : "bi-plus"}`}></i>
                   </button>
                   {open && (section.body || section.sources) && (
-                    <p className={styles.accBody}>
-                      {section.body}
-                      <SourceChip sources={section.sources} />
-                    </p>
+                    <RichText className={styles.accBody} text={section.body} tail={<SourceChip sources={section.sources} />} />
                   )}
                   {open && section.photos && (
                     <div className={styles.accPhotos}>
@@ -355,10 +353,7 @@ export default function PlantDetail() {
             >
               <h2>{section.title}</h2>
               {(section.body || section.sources) && (
-                <p>
-                  {section.body}
-                  <SourceChip sources={section.sources} />
-                </p>
+                <RichText className={styles.sectionText} text={section.body} tail={<SourceChip sources={section.sources} />} />
               )}
               {section.photos && (
                 <SectionGallery photos={section.photos} label={`${section.title} of ${plant.commonName}`} />
