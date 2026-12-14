@@ -1,9 +1,6 @@
 import { Fragment, type ReactNode } from "react";
-import { blocksOf } from "../../lib/richText";
+import { blocksOf, INLINE } from "../../lib/richText";
 import styles from "./RichText.module.css";
-
-// ***both***, **bold**, *italic*; a marker with a space on its inner side is just an asterisk
-const INLINE = /\*\*\*(?=\S)(.*?\S)\*\*\*|\*\*(?=\S)(.*?\S)\*\*(?!\*)|\*(?=[^\s*])(.*?[^\s*])\*(?!\*)/;
 
 /** Built as elements, never as HTML, so typed tags stay text. */
 const inline = (text: string): ReactNode[] => {

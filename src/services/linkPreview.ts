@@ -12,7 +12,7 @@ export interface LinkPreview {
   image: string;
 }
 
-const FAILED = "Could not fetch details from this site. Type them in instead.";
+const FAILED = "Could not fetch details from this site.";
 
 const textOf = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 

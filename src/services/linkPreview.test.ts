@@ -41,7 +41,7 @@ describe("fetchLinkPreview", () => {
 
   it("says so when the site blocks the service", async () => {
     answer({ title: "Just a moment...", warning: "Target URL returned error 403", metadata: {} });
-    await expect(fetchLinkPreview("https://x.org")).rejects.toThrow(/Type them in/);
+    await expect(fetchLinkPreview("https://x.org")).rejects.toThrow(/Could not fetch/);
   });
 
   it("says so when there have been too many requests", async () => {
@@ -51,6 +51,6 @@ describe("fetchLinkPreview", () => {
 
   it("says so when the service cannot be reached", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("offline"))));
-    await expect(fetchLinkPreview("https://x.org")).rejects.toThrow(/Type them in/);
+    await expect(fetchLinkPreview("https://x.org")).rejects.toThrow(/Could not fetch/);
   });
 });

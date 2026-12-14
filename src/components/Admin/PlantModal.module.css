@@ -406,6 +406,12 @@
   border-radius: 8px;
 }
 
+.sourceStatus {
+  flex: 1 1 100%;
+  font-size: 13px;
+  color: var(--subtle);
+}
+
 .sourceError {
   color: #b42318;
   font-size: 13px;
@@ -437,44 +443,46 @@
   gap: 4px;
 }
 
-.tool,
-.previewToggle {
+.tool {
   cursor: pointer;
   min-width: 36px;
   height: 32px;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
   background: var(--surface);
-  font: inherit;
-  font-size: 13px;
-}
-
-.tool {
   font-size: 16px;
 }
 
-.tool:disabled {
-  color: var(--subtle);
-  cursor: default;
-}
-
-.previewToggle {
-  margin-left: auto;
-  padding: 0 12px;
-}
-
-.previewToggle[aria-pressed="true"] {
+.tool[aria-pressed="true"] {
   background: var(--primary);
   border-color: var(--primary);
   color: var(--surface);
 }
 
-.preview {
+.editor {
   min-height: 146px;
-  border: 1px dashed var(--line-strong);
-  border-radius: 8px;
-  padding: 10px 12px;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1.6;
+  max-height: 320px;
+  overflow: auto;
+  resize: vertical;
+  overflow-wrap: break-word;
+}
+
+.editor p,
+.editor ul,
+.editor ol {
+  margin: 0;
+}
+
+.editor > :is(p, ul, ol) + :is(p, ul, ol) {
+  margin-top: 10px;
+}
+
+.editor ul {
+  padding-left: 22px;
+  list-style: disc;
+}
+
+.editor ol {
+  padding-left: 22px;
+  list-style: decimal;
 }

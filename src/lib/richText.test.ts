@@ -1,58 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blocksOf, toggleInline, toggleList } from "./richText";
-
-/** Text with the selection marked by [ ]. */
-const run = (marked: string, edit: (t: string, s: number, e: number) => { text: string; start: number; end: number }) => {
-  const start = marked.indexOf("[");
-  const end = marked.indexOf("]") - 1;
-  const done = edit(marked.replace("[", "").replace("]", ""), start, end);
-  return `${done.text.slice(0, done.start)}[${done.text.slice(done.start, done.end)}]${done.text.slice(done.end)}`;
-};
-const bold = (marked: string) => run(marked, (t, s, e) => toggleInline(t, s, e, "**"));
-const italic = (marked: string) => run(marked, (t, s, e) => toggleInline(t, s, e, "*"));
-const bullets = (marked: string) => run(marked, (t, s, e) => toggleList(t, s, e, "bullet"));
-const numbers = (marked: string) => run(marked, (t, s, e) => toggleList(t, s, e, "number"));
-
-describe("toggleInline", () => {
-  it("wraps and unwraps the selection", () => {
-    expect(bold("a [big] tree")).toBe("a **[big]** tree");
-    expect(bold("a **[big]** tree")).toBe("a [big] tree");
-    expect(bold("a [**big**] tree")).toBe("a [big] tree");
-  });
-
-  it("keeps spaces outside the markers", () => {
-    expect(italic("see[ Samanea saman ]here")).toBe("see *[Samanea saman]* here");
-  });
-
-  it("mixes bold and italic", () => {
-    expect(italic("**[big]**")).toBe("***[big]***");
-    expect(bold("***[big]***")).toBe("*[big]*");
-    expect(italic("***[big]***")).toBe("**[big]**");
-  });
-
-  it("leaves the cursor between new markers when nothing is selected", () => {
-    expect(bold("a [] tree")).toBe("a **[]** tree");
-  });
-
-  it("formats each line, leaving list marks alone", () => {
-    expect(bold("[- one\n- two]")).toBe("[- **one**\n- **two**]");
-  });
-});
-
-describe("toggleList", () => {
-  it("adds and removes bullets on every selected line", () => {
-    expect(bullets("o[ne\ntw]o")).toBe("[- one\n- two]");
-    expect(bullets("[- one\n- two]")).toBe("[one\ntwo]");
-  });
-
-  it("numbers the lines, replacing bullets", () => {
-    expect(numbers("[- one\n\n- two]")).toBe("[1. one\n\n2. two]");
-  });
-
-  it("starts a list on an empty line", () => {
-    expect(bullets("a\n[]")).toBe("a\n- []");
-  });
-});
+import { blocksOf, docFromMarkup, markupFromDoc, type DocNode } from "./richText";
 
 describe("blocksOf", () => {
   it("splits paragraphs and lists", () => {
@@ -66,5 +13,51 @@ describe("blocksOf", () => {
 
   it("does not take a year or a minus sign for a list", () => {
     expect(blocksOf("1916. Described.\n-5 degrees")).toEqual([{ kind: "text", lines: ["1916. Described.", "-5 degrees"] }]);
+  });
+});
+
+const text = (value: string, ...marks: string[]): DocNode => ({
+  type: "text",
+  text: value,
+  ...(marks.length && { marks: marks.map((type) => ({ type })) }),
+});
+const paragraph = (...content: DocNode[]): DocNode => ({ type: "paragraph", ...(content.length && { content }) });
+const doc = (...content: DocNode[]): DocNode => ({ type: "doc", content });
+const item = (...content: DocNode[]): DocNode => ({ type: "listItem", content: [paragraph(...content)] });
+
+describe("docFromMarkup", () => {
+  it("turns markers into marks, breaks and lists", () => {
+    expect(docFromMarkup("**narra** is\n*here*\n\n- a\n\n3. b")).toEqual(
+      doc(
+        paragraph(text("narra", "bold"), text(" is"), { type: "hardBreak" }, text("here", "italic")),
+        { type: "bulletList", content: [item(text("a"))] },
+        { type: "orderedList", attrs: { start: 3 }, content: [item(text("b"))] }
+      )
+    );
+  });
+
+  it("gives an empty paragraph for no text", () => {
+    expect(docFromMarkup("")).toEqual(doc(paragraph()));
+  });
+});
+
+describe("markupFromDoc", () => {
+  it.each([
+    "***Pterocarpus indicus* Willd. (1802)** (known as **narra** or **asana**)",
+    "**a *b* c** and *d **e** f*",
+    "***all*** 5 * 3 * 2",
+    "One\ntwo\n\nThree",
+    "- *a*\n- b\n\n3. c\n4. d",
+  ])("gives back %j unchanged", (markup) => {
+    expect(markupFromDoc(docFromMarkup(markup))).toBe(markup);
+  });
+
+  it("keeps spaces outside the markers", () => {
+    expect(markupFromDoc(doc(paragraph(text("a"), text(" big ", "bold"), text("tree"))))).toBe("a **big** tree");
+  });
+
+  it("drops empty paragraphs and flattens a list inside a list", () => {
+    const nested = { type: "listItem", content: [paragraph(text("a")), { type: "bulletList", content: [item(text("b"))] }] };
+    expect(markupFromDoc(doc(paragraph(), { type: "bulletList", content: [nested] }, paragraph()))).toBe("- a\n- b");
   });
 });

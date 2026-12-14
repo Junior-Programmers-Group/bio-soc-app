@@ -1,82 +1,18 @@
 /**
  * The little formatting the plant sections allow, kept as plain text:
- * **bold**, *italic*, lines starting "- " or "1. ".
+ * **bold**, *italic*, lines starting "- " or "1. ". The plant page reads that
+ * text, and the admin's editor is loaded from it and saved back to it.
  */
 
-export interface Edit {
-  text: string;
-  /** What to select afterwards. */
-  start: number;
-  end: number;
-}
-
-export type Mark = "**" | "*";
 export type ListKind = "bullet" | "number";
+
+// ***both***, **bold**, *italic*; a marker with a space on its inner side is just an asterisk
+export const INLINE = /\*\*\*(?=\S)(.*?\S)\*\*\*|\*\*(?=\S)(.*?\S)\*\*(?!\*)|\*(?=[^\s*])(.*?[^\s*])\*(?!\*)/;
 
 const BULLET = /^\s*[-•] +/;
 // two digits at most, so a year ending a sentence does not start a list
 const NUMBER = /^\s*(\d{1,2})\. +/;
 const LIST_MARK = /^\s*(?:[-•]|\d{1,2}\.) +/;
-
-/** Format a stretch within one line, or take the format off if it is already there. */
-const inLine = (text: string, start: number, end: number, mark: Mark) => {
-  let s = start;
-  let e = end;
-  // spaces and asterisks belong outside the selection, or the markers would not take
-  while (s < e && /[\s*]/.test(text[s])) s++;
-  while (e > s && /[\s*]/.test(text[e - 1])) e--;
-  let before = 0;
-  while (text[s - 1 - before] === "*") before++;
-  let after = 0;
-  while (text[e + after] === "*") after++;
-  const stars = Math.min(before, after);
-  // one star is italic, two bold, three both
-  const has = mark === "**" ? stars >= 2 : stars % 2 === 1;
-  const size = mark.length;
-  const core = text.slice(s, e);
-  return has
-    ? { has, text: text.slice(0, s - size) + core + text.slice(e + size), start: s - size, end: e - size }
-    : { has, text: text.slice(0, s) + mark + core + mark + text.slice(e), start: s + size, end: e + size };
-};
-
-export const toggleInline = (text: string, start: number, end: number, mark: Mark): Edit => {
-  const selected = text.slice(start, end);
-  if (!selected.includes("\n")) {
-    const done = inLine(text, start, end, mark);
-    return { text: done.text, start: done.start, end: done.end };
-  }
-  // markers do not reach across lines, so each line gets its own
-  const lines = selected.split("\n").map((line) => {
-    const from = LIST_MARK.exec(line)?.[0].length ?? 0;
-    return { line, blank: !line.slice(from).trim(), done: inLine(line, from, line.length, mark) };
-  });
-  const all = lines.every((l) => l.blank || l.done.has);
-  const changed = lines.map((l) => (l.blank || (l.done.has && !all) ? l.line : l.done.text)).join("\n");
-  return { text: text.slice(0, start) + changed + text.slice(end), start, end: start + changed.length };
-};
-
-export const toggleList = (text: string, start: number, end: number, kind: ListKind): Edit => {
-  const from = start === 0 ? 0 : text.lastIndexOf("\n", start - 1) + 1;
-  const last = end > start && text[end - 1] === "\n" ? end - 1 : end;
-  const newline = text.indexOf("\n", last);
-  const to = newline < 0 ? text.length : newline;
-  const lines = text.slice(from, to).split("\n");
-  const filled = lines.filter((line) => line.trim());
-  const own = kind === "bullet" ? BULLET : NUMBER;
-  const remove = filled.length > 0 && filled.every((line) => own.test(line));
-  let count = 0;
-  const changed = lines
-    .map((line) => {
-      // blank lines stay blank, unless the list is being started on one
-      if (!line.trim() && filled.length) return line;
-      const bare = line.replace(LIST_MARK, "");
-      if (remove) return bare;
-      return `${kind === "bullet" ? "-" : `${++count}.`} ${bare}`;
-    })
-    .join("\n");
-  const stop = from + changed.length;
-  return { text: text.slice(0, from) + changed + text.slice(to), start: start === end ? stop : from, end: stop };
-};
 
 export interface Block {
   kind: "text" | ListKind;
@@ -103,3 +39,120 @@ export const blocksOf = (text: string): Block[] => {
   }
   return blocks;
 };
+
+/** A part of the editor's document. */
+export interface DocNode {
+  type: string;
+  attrs?: Record<string, unknown>;
+  content?: DocNode[];
+  text?: string;
+  marks?: { type: string }[];
+}
+
+const textNodes = (text: string, marks: string[] = []): DocNode[] => {
+  const plain = (value: string): DocNode[] =>
+    value ? [{ type: "text", text: value, ...(marks.length && { marks: marks.map((type) => ({ type })) }) }] : [];
+  const match = INLINE.exec(text);
+  if (!match) return plain(text);
+  const [whole, both, bold, italic] = match;
+  const inner = both ? ["bold", "italic"] : [bold ? "bold" : "italic"];
+  return [
+    ...plain(text.slice(0, match.index)),
+    ...textNodes(both || bold || italic, [...marks, ...inner]),
+    ...textNodes(text.slice(match.index + whole.length), marks),
+  ];
+};
+
+const paragraph = (lines: string[]): DocNode => {
+  const content = lines.flatMap((line, i) => [...(i ? [{ type: "hardBreak" }] : []), ...textNodes(line)]);
+  return { type: "paragraph", ...(content.length && { content }) };
+};
+
+/** The editor's document for a section's text. */
+export const docFromMarkup = (text: string): DocNode => {
+  const content = blocksOf(text).map((block): DocNode => {
+    if (block.kind === "text") return paragraph(block.lines);
+    return {
+      type: block.kind === "bullet" ? "bulletList" : "orderedList",
+      ...(block.kind === "number" && { attrs: { start: block.start } }),
+      content: block.lines.map((line) => ({ type: "listItem", content: [paragraph([line])] })),
+    };
+  });
+  return { type: "doc", content: content.length ? content : [paragraph([])] };
+};
+
+const MARKERS: Record<string, string> = { bold: "**", italic: "*" };
+
+/** One paragraph's text, with a marker wherever the formatting starts or stops. */
+const markers = (nodes: DocNode[]) => {
+  const has = (node: DocNode | undefined, mark: string) => Boolean(node?.marks?.some((m) => m.type === mark));
+  // how many of the following pieces keep a mark: the longest one opens first, so it wraps the others
+  const span = (from: number, mark: string) => {
+    let i = from;
+    while (has(nodes[i], mark)) i++;
+    return i - from;
+  };
+  let out = "";
+  const open: string[] = [];
+  const closeFrom = (depth: number) => {
+    // a closing marker must touch the text, so spaces move outside it
+    const spaces = /\s*$/.exec(out)![0];
+    out = out.slice(0, out.length - spaces.length);
+    while (open.length > depth) out += MARKERS[open.pop()!];
+    out += spaces;
+  };
+  nodes.forEach((node, i) => {
+    const text = node.text ?? "";
+    if (!text.trim()) {
+      out += text;
+      return;
+    }
+    const gone = open.findIndex((mark) => !has(node, mark));
+    if (gone >= 0) closeFrom(gone);
+    const opening = Object.keys(MARKERS)
+      .filter((mark) => has(node, mark) && !open.includes(mark))
+      .sort((a, b) => span(i, b) - span(i, a));
+    const spaces = /^\s*/.exec(text)![0];
+    out += spaces;
+    for (const mark of opening) {
+      out += MARKERS[mark];
+      open.push(mark);
+    }
+    out += text.slice(spaces.length);
+  });
+  closeFrom(0);
+  return out;
+};
+
+/** The lines of a paragraph; a line break inside it starts a new one. */
+const linesOf = (node: DocNode): string[] => {
+  const lines: DocNode[][] = [[]];
+  for (const child of node.content ?? []) {
+    if (child.type === "hardBreak") lines.push([]);
+    else lines[lines.length - 1].push(child);
+  }
+  return lines.map(markers);
+};
+
+/** A list item's text; the items of a list inside it follow, as the text has no levels. */
+const itemsOf = (list: DocNode): string[] =>
+  (list.content ?? []).flatMap((item) => {
+    const parts = item.content ?? [];
+    const own = parts.filter((part) => part.type === "paragraph").flatMap(linesOf);
+    const nested = parts.filter((part) => part.type !== "paragraph").flatMap(itemsOf);
+    return [own.join(" ").trim(), ...nested].filter(Boolean);
+  });
+
+/** The text to save for the editor's document. */
+export const markupFromDoc = (doc: DocNode): string =>
+  (doc.content ?? [])
+    .map((block) => {
+      if (block.type === "bulletList") return itemsOf(block).map((line) => `- ${line}`).join("\n");
+      if (block.type === "orderedList") {
+        const start = Number(block.attrs?.start ?? 1);
+        return itemsOf(block).map((line, i) => `${start + i}. ${line}`).join("\n");
+      }
+      return linesOf(block).join("\n");
+    })
+    .filter((block) => block.trim())
+    .join("\n\n");
