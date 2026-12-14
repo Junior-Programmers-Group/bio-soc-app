@@ -6,6 +6,7 @@ import { isNotFound } from "./errors";
 import { fetchAllPages } from "./fetchAll";
 import { splitCommonNames } from "../lib/format";
 import { denrOf, iucnOf, iucnYearOf } from "../lib/conservation";
+import { sourcesOf } from "../lib/sources";
 
 // ---------------------------------------------------------------------------
 // Cache (5 minutes). Admin changes call clearPlantCache() so edits show at once.
@@ -172,6 +173,7 @@ const toPlant = (
     distribution: details?.distribution || "",
     uses: details?.uses || "",
     sectionPhotos: sectionPhotosOf(details),
+    sources: sourcesOf(details?.sources),
   };
 };
 
@@ -185,7 +187,7 @@ export const fetchPlants = async (): Promise<Plant[]> => {
     fetchAllPages((page) =>
       pb.collection("species").getList<SpeciesRecord>(page, 3, { expand: SPECIES_EXPAND, requestKey: null })
     ),
-    fetchAllPages((page) => pb.collection("details").getList<DetailsRecord>(page, 10, { requestKey: null })),
+    fetchAllPages((page) => pb.collection("details").getList<DetailsRecord>(page, 2, { requestKey: null })),
     fetchDomainNames(),
   ]);
 

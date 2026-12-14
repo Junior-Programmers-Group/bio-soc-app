@@ -1,3 +1,5 @@
+import type { SectionSources } from "../lib/sources";
+
 // Shapes of the PocketBase records the app reads. They mirror the live schema:
 // `species` has exactly these fields; morphology/ecology/distribution/uses live in `details`.
 
@@ -62,6 +64,8 @@ export interface DetailsRecord {
   ecologyImage?: string[];
   distributionImage?: string[];
   usesImage?: string[];
+  /** JSON: sources per section, including the overview. Read it with `sourcesOf`. */
+  sources?: unknown;
 }
 
 /** The sections stored in `details`: each has a text and optional `<key>Image` photos. */
@@ -87,4 +91,6 @@ export interface PlantDetailsInput {
   ecology: string;
   distribution: string;
   uses: string;
+  /** Left out of the save when undefined, so it cannot be wiped by accident. */
+  sources?: SectionSources;
 }

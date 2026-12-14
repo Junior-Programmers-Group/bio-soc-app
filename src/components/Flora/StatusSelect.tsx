@@ -21,8 +21,8 @@ interface Props<K extends string> {
   ariaLabel?: string;
 }
 
-/** The colour class of a choice; ones without a code stay neutral. */
-const colourOf = <K extends string>(choice?: StatusChoice<K>) => statusOf(choice?.code ? choice.label : "").className;
+/** The colour class of a choice, by its name; "Any status" and the like stay neutral. */
+const colourOf = <K extends string>(choice?: StatusChoice<K>) => statusOf(choice?.label).className;
 
 function Content<K extends string>({ choice }: { choice: StatusChoice<K> }) {
   return (

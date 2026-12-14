@@ -1,4 +1,5 @@
 
+import type { SectionSources } from "../lib/sources";
 import type { SectionKey, SectionPhoto } from "./records";
 
 export interface Plant {
@@ -46,6 +47,7 @@ export interface Plant {
   distribution?: string;
   uses?: string;
   sectionPhotos?: Partial<Record<SectionKey, SectionPhoto[]>>;
+  sources?: SectionSources;  // Where each section's information comes from
   
   // Legacy
   description?: string;

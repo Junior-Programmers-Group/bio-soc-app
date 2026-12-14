@@ -68,9 +68,15 @@
   --ex-bg: #dcdcdc;
   --ex-text: #1c1c1c;
   --ex-dot: #1c1c1c;
-  --dd-bg: #e4e8ec;
-  --dd-text: #45525e;
-  --dd-dot: #7d8b99;
+  --dd-bg: #f1e8dc;
+  --dd-text: #6e4f2b;
+  --dd-dot: #a87c4a;
+  --ots-bg: #d6f0f2;
+  --ots-text: #0a5f6b;
+  --ots-dot: #0f93a5;
+  --ows-bg: #e0ebfd;
+  --ows-text: #1c4a94;
+  --ows-dot: #3b74d6;
   --other-bg: var(--hover);
   --other-text: var(--muted);
   --other-dot: var(--faint);

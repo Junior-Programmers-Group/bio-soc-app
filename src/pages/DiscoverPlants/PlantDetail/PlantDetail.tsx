@@ -13,11 +13,15 @@ import { useIsMobile } from "../../../hooks/useMediaQuery";
 import SectionGallery from "./SectionGallery";
 import PhotoViewer from "./PhotoViewer";
 import styles from "./PlantDetail.module.css";
+import RichText from "../../../components/Flora/RichText";
+import SourceChip from "./SourceChip";
+import type { Source, SourceKey } from "../../../lib/sources";
 
 interface Section {
   title: string;
   body: string;
   photos?: SectionPhoto[];
+  sources?: Source[];
 }
 
 /** Share the plant's page: the phone share sheet when there is one, else copy the link. */
@@ -156,6 +160,7 @@ export default function PlantDetail() {
     ...section,
     // no "nothing here" line when the section has a photo
     body: section.body || (section.photos ? "" : `No ${section.title.toLowerCase()} information available`),
+    sources: plant.sources?.[section.title.toLowerCase() as SourceKey],
   }));
 
   const facts: Array<{ k: string; v: string; italic?: boolean }> = [
@@ -248,7 +253,9 @@ export default function PlantDetail() {
                     <span>{section.title}</span>
                     <i className={`bi ${open ? "bi-dash" : "bi-plus"}`}></i>
                   </button>
-                  {open && section.body && <p className={styles.accBody}>{section.body}</p>}
+                  {open && (section.body || section.sources) && (
+                    <RichText className={styles.accBody} text={section.body} tail={<SourceChip sources={section.sources} />} />
+                  )}
                   {open && section.photos && (
                     <div className={styles.accPhotos}>
                       <SectionGallery photos={section.photos} label={`${section.title} of ${plant.commonName}`} />
@@ -345,7 +352,9 @@ export default function PlantDetail() {
               }}
             >
               <h2>{section.title}</h2>
-              {section.body && <p>{section.body}</p>}
+              {(section.body || section.sources) && (
+                <RichText className={styles.sectionText} text={section.body} tail={<SourceChip sources={section.sources} />} />
+              )}
               {section.photos && (
                 <SectionGallery photos={section.photos} label={`${section.title} of ${plant.commonName}`} />
               )}

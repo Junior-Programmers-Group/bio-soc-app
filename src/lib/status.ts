@@ -39,6 +39,12 @@ const classFor: Record<StatusKey, string> = {
   OTHER: styles.other,
 };
 
+/** The DENR classes IUCN has no category for. */
+const nationalClass: Record<string, string> = {
+  "other threatened species": styles.ots,
+  "other wildlife species": styles.ows,
+};
+
 /** The category a stored text begins with, e.g. "Data Deficient (DD)". */
 export const categoryOf = (text?: string) => {
   const value = (text ?? "").trim().toLowerCase();
@@ -72,7 +78,8 @@ export const statusOf = (text?: string): StatusInfo => {
     return { key: known.key, label: known.label, short: known.key, className: classFor[known.key] };
   }
   const label = value.replace(/\s*\(.*\)\s*$/, "").trim() || "Not recorded";
-  return { key: "OTHER", label, short: shortFor(value || label), className: classFor.OTHER };
+  const className = label === "Not recorded" ? styles.none : (nationalClass[label.toLowerCase()] ?? classFor.OTHER);
+  return { key: "OTHER", label, short: shortFor(value || label), className };
 };
 
 /**
@@ -89,7 +96,7 @@ export interface DenrStatusInfo {
   label: string;
   /** Short code, e.g. "OTS"; "-" when not recorded. */
   short: string;
-  /** Same colours as IUCN for CR, EN and VU; the other two classes and "not recorded" stay neutral. */
+  /** Same colours as IUCN for CR, EN and VU; the other two classes and "not recorded" have their own. */
   className: string;
 }
 
@@ -100,6 +107,6 @@ export interface DenrStatusInfo {
  */
 export const denrStatus = (plant: { denrClassification?: string }): DenrStatusInfo => {
   const known = DENR_CLASSIFICATIONS.find((c) => c.code === plant.denrClassification);
-  if (!known) return { key: "NONE", label: "Not recorded", short: "-", className: classFor.OTHER };
+  if (!known) return { key: "NONE", label: "Not recorded", short: "-", className: styles.none };
   return { key: known.code, label: known.label, short: known.code, className: statusOf(known.label).className };
 };

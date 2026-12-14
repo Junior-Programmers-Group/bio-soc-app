@@ -1,5 +1,22 @@
 /* Each class defines the badge colours that components read as var(--s-*). */
 
+/* set on every status, so a badge inside a "not recorded" row does not inherit its outline */
+.lc,
+.nt,
+.vu,
+.en,
+.cr,
+.ew,
+.ex,
+.dd,
+.ne,
+.ots,
+.ows,
+.other {
+  --s-line: transparent;
+  --s-bar: var(--s-dot);
+}
+
 .lc {
   --s-bg: var(--lc-bg);
   --s-fg: var(--lc-text);
@@ -58,4 +75,25 @@
   --s-bg: var(--other-bg);
   --s-fg: var(--other-text);
   --s-dot: var(--other-dot);
+}
+
+.ots {
+  --s-bg: var(--ots-bg);
+  --s-fg: var(--ots-text);
+  --s-dot: var(--ots-dot);
+}
+
+.ows {
+  --s-bg: var(--ows-bg);
+  --s-fg: var(--ows-text);
+  --s-dot: var(--ows-dot);
+}
+
+/* not recorded: nothing filled in, so a hollow ring and a dashed outline */
+.none {
+  --s-bg: transparent;
+  --s-fg: var(--other-text);
+  --s-dot: radial-gradient(circle closest-side, transparent 50%, var(--subtle) 62%);
+  --s-line: var(--subtle);
+  --s-bar: var(--line-strong);
 }
