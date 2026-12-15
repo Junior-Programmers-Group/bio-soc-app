@@ -33,7 +33,6 @@ import {
   type Taxonomy,
 } from "./discoverLogic";
 import styles from "./DiscoverPlants.module.css";
-import Wordmark from "../../components/Flora/Wordmark";
 
 export default function DiscoverPlants() {
   const isMobile = useIsMobile();
@@ -203,8 +202,7 @@ export default function DiscoverPlants() {
       <div className={`flora ${styles.mobilePage}`}>
         <div className={styles.mobileTop}>
           <Link to="/" className={styles.mobileBrand}>
-            <img src="/logo-flora-dark.png" alt="" />
-            <Wordmark size="sm" />
+            <img src="/FloraLogo.svg" alt="Flora, NDDU Botanical Repository" />
           </Link>
           <h1 className={styles.mobileTitle}>Discover plants</h1>
           <div className={styles.mobileSearchRow}>

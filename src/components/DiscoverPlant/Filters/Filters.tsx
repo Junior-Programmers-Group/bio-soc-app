@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import {
   MORE_RANKS,
   type HabitFilter,
@@ -130,19 +130,9 @@ const moreRanks = (filters: RankFilter[]) => filters.filter((f) => MORE_RANKS.in
 export function FilterSidebar(props: CommonProps) {
   const { originRows, origin, onOrigin, rankFilters, statusRows, status, onStatus, nationalRows, national, onNational, habitRows, habit, onHabit, onRank, onClear, hasFilter, moreOpen, onToggleMore } = props;
   const moreCount = moreRanks(rankFilters).filter((f) => f.value).length;
-  const sidebar = useRef<HTMLElement>(null);
-
-  // CSS cannot read an element's own height, which the sticky position needs
-  useEffect(() => {
-    const el = sidebar.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => el.style.setProperty("--height", `${el.offsetHeight}px`));
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
 
   return (
-    <aside ref={sidebar} className={styles.sidebar} aria-label="Filters">
+    <aside className={styles.sidebar} aria-label="Filters">
       <div className={styles.sidebarHead}>
         <span className={styles.sidebarTitle}>Filters</span>
         {hasFilter && (

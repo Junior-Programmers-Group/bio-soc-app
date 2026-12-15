@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import Wordmark from "../../Flora/Wordmark";
 import styles from "./Navbar.module.css";
 
 const SCROLLED_AFTER_PX = 50;
@@ -28,8 +27,7 @@ const Navbar = () => {
   return (
     <header className={`${styles.header} ${scrolled ? styles.scrolled : ""}`}>
       <Link to="/" className={styles.brand}>
-        <img src="/logo-flora.png" alt="NDDU Flora" className={styles.logo} />
-        <Wordmark />
+        <img src="/FloraLogo.svg" alt="Flora, NDDU Botanical Repository" className={styles.logo} />
       </Link>
 
       <div className={styles.right}>

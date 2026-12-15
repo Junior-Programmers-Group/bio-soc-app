@@ -4,7 +4,6 @@ import SiteHeader from "../../components/Flora/SiteHeader";
 import TabBar from "../../components/Flora/TabBar";
 import { useIsMobile } from "../../hooks/useMediaQuery";
 import styles from "./NotFound.module.css";
-import Wordmark from "../../components/Flora/Wordmark";
 
 /** Shown for any address the site does not have. */
 export default function NotFound() {
@@ -23,8 +22,7 @@ export default function NotFound() {
     <div className={`flora ${styles.page}`}>
       {isMobile ? (
         <Link to="/" className={styles.mobileBrand}>
-          <img src="/logo-flora-dark.png" alt="" />
-          <Wordmark size="sm" />
+          <img src="/FloraLogo.svg" alt="Flora, NDDU Botanical Repository" />
         </Link>
       ) : (
         <SiteHeader />
