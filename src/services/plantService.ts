@@ -147,6 +147,7 @@ const toPlant = (
     scientificName: record.scientificName || "",
     image: getSpeciesImageUrl(record),
     thumbnail: getSpeciesImageUrl(record, "400x300"),
+    medium: getSpeciesImageUrl(record, "1200x0"),
     genus: taxonomy.genus || "",
     genusId: record.genus || "",
     author: record.author || "",

@@ -182,6 +182,9 @@ export default function PlantDetail() {
     { rank: "Species", name: plant.scientificName || "-", italic: true },
   ];
 
+  // a 1200 px copy: originals are large and often arrive cut off
+  const mainPhoto = plant.medium || plant.image;
+
   // laid over the main photo; both only exist when the plant has one
   const openPhoto = plant.image && (
     <button
@@ -193,7 +196,7 @@ export default function PlantDetail() {
   );
   const photoViewer = photoOpen && plant.image && (
     <PhotoViewer
-      photos={[{ name: plant.image, url: plant.image }]}
+      photos={[{ name: plant.image, url: mainPhoto ?? plant.image }]}
       label={plant.commonName}
       index={0}
       onChange={() => {}}
@@ -206,7 +209,7 @@ export default function PlantDetail() {
     return (
       <div className={`flora ${styles.mobilePage}`}>
         <div className={styles.mobileHero}>
-          <PlantPhoto src={plant.image} alt={plant.commonName} stripe={10} label />
+          <PlantPhoto src={mainPhoto} alt={plant.commonName} stripe={10} label />
           {openPhoto}
           <div className={styles.mobileButtons}>
             <button type="button" className={styles.circleBtn} onClick={back} aria-label="Back">
@@ -289,7 +292,7 @@ export default function PlantDetail() {
 
       <div className={styles.top}>
         <div className={styles.photo}>
-          <PlantPhoto src={plant.image} alt={plant.commonName} stripe={12} label labelSize={12} />
+          <PlantPhoto src={mainPhoto} alt={plant.commonName} stripe={12} label labelSize={12} />
           {openPhoto}
         </div>
         <div className={styles.info}>

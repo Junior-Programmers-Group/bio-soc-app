@@ -14,6 +14,7 @@ export interface Plant {
   commonNames?: string;  // Every common name exactly as stored, separated by " / "
   image?: string;  // Image from species collection
   thumbnail?: string;  // Smaller copy for lists and cards
+  medium?: string;  // Copy 1200 px wide, for the plant page
   
   // Species Metadata
   genus?: string;  // Reference to genus name or ID
