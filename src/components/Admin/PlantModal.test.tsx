@@ -97,3 +97,21 @@ describe("PlantModal growth habit", () => {
     expect(pressed("Vine")).toBe("true");
   });
 });
+
+describe("PlantModal origin", () => {
+  afterEach(cleanup);
+
+  it("offers the kinds of introduced plants only for introduced ones", () => {
+    open({ ...akasya, origin: "Native" });
+    expect(pressed("Native")).toBe("true");
+    expect(screen.queryByRole("button", { name: "Invasive" })).toBeNull();
+    press("Introduced");
+    expect(pressed("Native")).toBe("false");
+    press("Invasive");
+    expect(pressed("Introduced")).toBe("true");
+    expect(pressed("Invasive")).toBe("true");
+    press("Introduced");
+    expect(pressed("Introduced")).toBe("false");
+    expect(screen.queryByRole("button", { name: "Invasive" })).toBeNull();
+  });
+});

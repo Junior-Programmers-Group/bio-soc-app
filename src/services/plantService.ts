@@ -154,6 +154,7 @@ const toPlant = (
     year: record.year || undefined,
     conservationStatus: record.conservationStatus || "",
     growthHabit: record.growthHabit || "",
+    origin: record.origin || "",
     iucnCategory: iucnOf(record.iucnCategory),
     denrClassification: denrOf(record.denrClassification),
     iucnYear: iucnYearOf(record.iucnYear) ?? undefined,

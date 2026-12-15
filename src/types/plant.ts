@@ -23,6 +23,7 @@ export interface Plant {
   year?: number;  // Year of scientific description
   conservationStatus?: string;  // Conservation status
   growthHabit?: string;  // one or more of Tree, Shrub, Herbaceous, Grass, Vine, comma separated
+  origin?: string;  // Native, Endemic, Introduced, or a kind of introduced (see lib/origin)
   iucnCategory?: string;  // Global status: IUCN code, e.g. "LC". Empty = not recorded
   denrClassification?: string;  // National status: DENR code, e.g. "OWS". Empty = not recorded
   iucnYear?: number;  // Year of the IUCN assessment. Unset = not recorded

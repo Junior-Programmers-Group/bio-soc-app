@@ -32,6 +32,8 @@ export interface SpeciesRecord {
   conservationStatus?: string;
   /** Tree, Shrub or Herbaceous. Empty when not recorded. */
   growthHabit?: string;
+  /** One of the words in lib/origin. Empty when not recorded. */
+  origin?: string;
   /** Global status as an IUCN code (EX, EW, CR, EN, VU, NT, LC, DD, NE). Empty when not recorded. */
   iucnCategory?: string;
   /** National status as a DENR code (CR, EN, VU, OTS, OWS). Empty when not recorded. */

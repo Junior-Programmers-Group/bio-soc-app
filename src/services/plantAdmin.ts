@@ -1,3 +1,4 @@
+import { originOf } from "../lib/origin";
 import pb from "../back-end/db";
 import {
   SECTION_KEYS,
@@ -27,6 +28,7 @@ export interface PlantInput extends Partial<PlantDetailsInput> {
   year?: number | string;
   conservationStatus?: string;
   growthHabit?: string;
+  origin?: string;
   /** Left out of the save when undefined, so a form that does not show it cannot wipe it. */
   iucnCategory?: string;
   denrClassification?: string;
@@ -48,6 +50,18 @@ async function assertSourcesCanBeStored(details: PlantDetailsInput): Promise<voi
   const { items } = await pb.collection("details").getList<DetailsRecord>(1, 1, { requestKey: null });
   if (items.length > 0 && !("sources" in items[0])) {
     throw new Error(`Nothing was saved: ${new SourcesNotStoredError().message}. Remove the sources to save the rest.`);
+  }
+}
+
+/** The same for the origin, which PocketBase would otherwise drop without saying. */
+async function assertOriginCanBeStored(origin?: string): Promise<void> {
+  if (!originOf(origin)) return;
+  const { items } = await pb.collection("species").getList<SpeciesRecord>(1, 1, { requestKey: null });
+  if (items.length > 0 && !("origin" in items[0])) {
+    throw new Error(
+      'Nothing was saved: the database has no "origin" field yet (see docs/07-pocketbase-setup.md). ' +
+        'Set the origin back to "Not recorded" to save the rest.'
+    );
   }
 }
 
@@ -81,6 +95,7 @@ const speciesBody = (data: PlantInput, imageFile?: File): FormData | Record<stri
   const year = data.year ? Number(data.year) : null;
   // Sent only when given, so saving never clears a value the form did not load
   const conservation = {
+    ...(data.origin !== undefined && { origin: originOf(data.origin) }),
     ...(data.iucnCategory !== undefined && { iucnCategory: iucnOf(data.iucnCategory) }),
     ...(data.denrClassification !== undefined && { denrClassification: denrOf(data.denrClassification) }),
     ...(data.iucnYear !== undefined && { iucnYear: iucnYearOf(data.iucnYear) ?? "" }),
@@ -153,6 +168,7 @@ export async function createPlant(
   sectionImages: SectionImages = {}
 ): Promise<PlantRecord> {
   await assertSourcesCanBeStored(detailsOf(data));
+  await assertOriginCanBeStored(data.origin);
 
   try {
     const record = await pb.collection("species").create<SpeciesRecord>(speciesBody(data, imageFile));
@@ -188,6 +204,7 @@ export async function updatePlant(
   sectionImages: SectionImages = {}
 ): Promise<PlantRecord> {
   await assertSourcesCanBeStored(detailsOf(data));
+  await assertOriginCanBeStored(data.origin);
 
   try {
     const record = await pb.collection("species").update<SpeciesRecord>(id, speciesBody(data, imageFile));

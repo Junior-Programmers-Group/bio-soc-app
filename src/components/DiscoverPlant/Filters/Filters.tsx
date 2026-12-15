@@ -5,6 +5,8 @@ import {
   type HabitRow,
   type NationalFilter,
   type NationalRow,
+  type OriginFilter,
+  type OriginRow,
   type RankFilter,
   type RankKey,
   type StatusFilter,
@@ -37,6 +39,31 @@ function TaxSelect({ filter, onChange, compact = false }: SelectProps) {
         options={[{ value: "", label: filter.any }, ...filter.options.map((option) => ({ value: option, label: option }))]}
         value={filter.value}
         onChange={(value) => onChange(filter.key, value)}
+      />
+    </div>
+  );
+}
+
+/** The origin drop-down. Native includes endemic, and Introduced includes its four kinds. */
+function OriginSelect({ rows, value, onChange, compact = false }: {
+  rows: OriginRow[];
+  value: OriginFilter;
+  onChange: (origin: OriginFilter) => void;
+  compact?: boolean;
+}) {
+  return (
+    <div className={`${styles.field} ${compact ? styles.fieldCompact : ""}`}>
+      <span className={styles.fieldLabel}>Origin</span>
+      <Dropdown
+        ariaLabel="Origin"
+        active={value !== "All"}
+        options={rows.map((row) => ({
+          value: row.key,
+          label: row.label,
+          hint: row.key === "All" ? undefined : String(row.count),
+        }))}
+        value={value}
+        onChange={onChange}
       />
     </div>
   );
@@ -83,6 +110,9 @@ interface CommonProps {
   nationalRows: NationalRow[];
   national: NationalFilter;
   onNational: (status: NationalFilter) => void;
+  originRows: OriginRow[];
+  origin: OriginFilter;
+  onOrigin: (origin: OriginFilter) => void;
   habitRows: HabitRow[];
   habit: HabitFilter;
   onHabit: (habit: HabitFilter) => void;
@@ -98,7 +128,7 @@ const moreRanks = (filters: RankFilter[]) => filters.filter((f) => MORE_RANKS.in
 
 /** Desktop filter sidebar. */
 export function FilterSidebar(props: CommonProps) {
-  const { rankFilters, statusRows, status, onStatus, nationalRows, national, onNational, habitRows, habit, onHabit, onRank, onClear, hasFilter, moreOpen, onToggleMore } = props;
+  const { originRows, origin, onOrigin, rankFilters, statusRows, status, onStatus, nationalRows, national, onNational, habitRows, habit, onHabit, onRank, onClear, hasFilter, moreOpen, onToggleMore } = props;
   const moreCount = moreRanks(rankFilters).filter((f) => f.value).length;
   const sidebar = useRef<HTMLElement>(null);
 
@@ -136,6 +166,8 @@ export function FilterSidebar(props: CommonProps) {
         <StatusSelect ariaLabel="National conservation status" choices={nationalChoices(nationalRows)} value={national} onChange={onNational} />
       </div>
 
+      <OriginSelect rows={originRows} value={origin} onChange={onOrigin} />
+
       <div className={styles.statusBlock}>
         <span className={styles.statusTitle}>Growth habit</span>
         <div className={styles.habits} role="group" aria-label="Growth habit">
@@ -168,7 +200,7 @@ interface SheetProps extends CommonProps {
 
 /** Phone filter bottom sheet. */
 export function FilterSheet(props: SheetProps) {
-  const { rankFilters, statusRows, status, onStatus, nationalRows, national, onNational, habitRows, habit, onHabit, onRank, onClear, moreOpen, onToggleMore, count, countWord, onClose } = props;
+  const { originRows, origin, onOrigin, rankFilters, statusRows, status, onStatus, nationalRows, national, onNational, habitRows, habit, onHabit, onRank, onClear, moreOpen, onToggleMore, count, countWord, onClose } = props;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -201,6 +233,10 @@ export function FilterSheet(props: SheetProps) {
         <div className={styles.chipsBlock}>
           <span className={styles.chipsTitle}>National conservation status</span>
           <StatusSelect ariaLabel="National conservation status" choices={nationalChoices(nationalRows)} value={national} onChange={onNational} />
+        </div>
+
+        <div className={styles.sheetGrid}>
+          <OriginSelect rows={originRows} value={origin} onChange={onOrigin} compact />
         </div>
 
         <div className={styles.chipsBlock}>

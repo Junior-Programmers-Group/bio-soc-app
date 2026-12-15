@@ -2,11 +2,31 @@ import type { Plant } from "../../types/plant";
 import { startsAWord } from "../../lib/search";
 import { denrStatus, plantStatus, STATUS_OPTIONS, type DenrKey, type StatusKey } from "../../lib/status";
 import { DENR_CLASSIFICATIONS } from "../../lib/conservation";
+import { INTRODUCED_KINDS, matchesOrigin, ORIGINS, type Origin } from "../../lib/origin";
 import { GROWTH_HABITS, habitsOf, type GrowthHabit } from "../../lib/growthHabit";
 
 export type SearchMode = "all" | "name" | "sci";
 export type StatusFilter = "All" | Exclude<StatusKey, "OTHER">;
 export type NationalFilter = "All" | DenrKey;
+export type OriginFilter = "All" | Origin;
+
+export interface OriginRow {
+  key: OriginFilter;
+  label: string;
+  count: number;
+}
+
+/** "Any origin" and each origin, counted within the current query and ranks. */
+export const buildOriginRows = (searched: Plant[], taxonomy: Taxonomy): OriginRow[] => {
+  const pool = searched.filter((p) => fitsTaxonomy(p, taxonomy));
+  const countOf = (key: OriginFilter) => pool.filter((p) => matchesOrigin(p.origin, key)).length;
+  return [
+    { key: "All", label: "Any origin", count: pool.length },
+    ...ORIGINS.map((key) => ({ key, label: key, count: countOf(key) })),
+    ...INTRODUCED_KINDS.map((key) => ({ key, label: `Introduced: ${key.toLowerCase()}`, count: countOf(key) })),
+  ];
+};
+
 /** The chosen growth habits; none chosen means any. */
 export type HabitFilter = GrowthHabit[];
 export type RankKey = "kingdom" | "phylum" | "class" | "order" | "family" | "genus";
@@ -142,13 +162,15 @@ export const visiblePlants = (
   status: StatusFilter,
   sort: "az" | "za",
   habits: HabitFilter = [],
-  national: NationalFilter = "All"
+  national: NationalFilter = "All",
+  origin: OriginFilter = "All"
 ): Plant[] =>
   plants
     .filter((p) => matchesQuery(p, query, mode))
     .filter((p) => fitsTaxonomy(p, taxonomy))
     .filter((p) => status === "All" || plantStatus(p).key === status)
     .filter((p) => habits.length === 0 || habitsOf(p.growthHabit).some((h) => habits.includes(h)))
+    .filter((p) => matchesOrigin(p.origin, origin))
     .filter((p) => national === "All" || denrStatus(p).key === national)
     .sort((a, b) =>
       sort === "az" ? a.commonName.localeCompare(b.commonName) : b.commonName.localeCompare(a.commonName)

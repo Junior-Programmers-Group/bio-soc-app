@@ -122,3 +122,13 @@ In the `details` collection add a field:
 - Required: **no**
 
 Without it, saving a plant with sources shows "The sources were not stored", because PocketBase silently drops unknown fields. Afterwards, export the schema again (section 4).
+
+## 10. Plant origin (added 2026-12-15)
+
+In the `species` collection add a field:
+
+- Name: `origin`
+- Type: **Plain text**
+- Required: **no**
+
+It only adds a field, so the live site is not affected. Without it, saving a plant with an origin is refused with a message naming this section. Afterwards, export the schema again (section 4).

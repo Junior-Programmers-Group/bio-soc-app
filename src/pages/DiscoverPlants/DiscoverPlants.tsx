@@ -17,6 +17,7 @@ import { STATUS_OPTIONS } from "../../lib/status";
 import { useIsMobile } from "../../hooks/useMediaQuery";
 import {
   buildHabitRows,
+  buildOriginRows,
   buildNationalRows,
   buildRankFilters,
   buildStatusRows,
@@ -25,6 +26,7 @@ import {
   visiblePlants,
   type HabitFilter,
   type NationalFilter,
+  type OriginFilter,
   type RankKey,
   type SearchMode,
   type StatusFilter,
@@ -47,6 +49,7 @@ export default function DiscoverPlants() {
   const [taxonomy, setTaxonomy] = useState<Taxonomy>({});
   const [status, setStatus] = useState<StatusFilter>("All");
   const [habit, setHabit] = useState<HabitFilter>([]);
+  const [origin, setOrigin] = useState<OriginFilter>("All");
   const [national, setNational] = useState<NationalFilter>("All");
   const [moreOpen, setMoreOpen] = useState(false);
   const [sort, setSort] = useState<"az" | "za">("az");
@@ -83,10 +86,11 @@ export default function DiscoverPlants() {
   const rankFilters = useMemo(() => buildRankFilters(searched, taxonomy), [searched, taxonomy]);
   const statusRows = useMemo(() => buildStatusRows(searched, taxonomy), [searched, taxonomy]);
   const habitRows = useMemo(() => buildHabitRows(searched, taxonomy), [searched, taxonomy]);
+  const originRows = useMemo(() => buildOriginRows(searched, taxonomy), [searched, taxonomy]);
   const nationalRows = useMemo(() => buildNationalRows(searched, taxonomy), [searched, taxonomy]);
   const items = useMemo(
-    () => visiblePlants(plants, query, mode, taxonomy, status, sort, habit, national),
-    [plants, query, mode, taxonomy, status, sort, habit, national]
+    () => visiblePlants(plants, query, mode, taxonomy, status, sort, habit, national, origin),
+    [plants, query, mode, taxonomy, status, sort, habit, national, origin]
   );
 
   const onRank = (key: RankKey, value: string) => {
@@ -115,6 +119,15 @@ export default function DiscoverPlants() {
           },
         ]
       : []),
+    ...(origin !== "All"
+      ? [
+          {
+            rank: "Origin",
+            value: originRows.find((r) => r.key === origin)?.label ?? origin,
+            remove: () => setOrigin("All"),
+          },
+        ]
+      : []),
     ...habit.map((h) => ({ rank: "Growth habit", value: h, remove: () => setHabit((chosen) => chosen.filter((c) => c !== h)) })),
   ];
   const hasFilter = chips.length > 0;
@@ -124,6 +137,7 @@ export default function DiscoverPlants() {
     setTaxonomy({});
     setStatus("All");
     setHabit([]);
+    setOrigin("All");
     setNational("All");
   };
   const clearAll = () => {
@@ -131,6 +145,7 @@ export default function DiscoverPlants() {
     setTaxonomy({});
     setStatus("All");
     setHabit([]);
+    setOrigin("All");
     setNational("All");
     setMode("all");
   };
@@ -145,6 +160,9 @@ export default function DiscoverPlants() {
     nationalRows,
     national,
     onNational: setNational,
+    originRows,
+    origin,
+    onOrigin: setOrigin,
     habitRows,
     habit,
     onHabit: setHabit,

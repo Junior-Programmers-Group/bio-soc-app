@@ -33,6 +33,7 @@ The single `conservationStatus` text field is split into a global (IUCN) and a n
 | `denrClassification` | DENR code: CR, EN, VU, OTS, OWS | Empty means not recorded. |
 | `denrDao` | DENR Administrative Order the classification comes from, e.g. `DAO 2017-11` | Optional free text. Not assigned automatically, and the newest DAO is not assumed to apply to a plant. |
 | `denrListing` | Page, annex, section or entry in that order | Optional free text. |
+| `origin` | `Native`, `Endemic`, `Introduced`, `Cultivated`, `Casual`, `Naturalised`, `Invasive` | Optional text, one word. The last four are kinds of introduced plant. |
 | `growthHabit` | `Tree`, `Shrub`, `Grass`, `Vine`, `Herbaceous` | Optional text. A plant can have several, comma separated (`Shrub, Vine`). Empty means not recorded. |
 | `conservationStatus` | The old single status text | **Kept, no longer read or shown.** The admin form shows it as a read-only note while the BioSociety re-enters each plant. Remove it once every plant has been checked. |
 

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const calls: string[] = [];
 const detailBodies: unknown[] = [];
 const speciesBodies: Array<Record<string, unknown>> = [];
-const state = { detailsFails: false, speciesDeleteFails: false, detailRows: [] as Array<Record<string, string>> };
+const state = { detailsFails: false, speciesDeleteFails: false, detailRows: [] as Array<Record<string, string>>, speciesRows: [] as Array<Record<string, string>> };
 
 vi.mock("../back-end/db", () => {
   const collection = (name: string) => ({
@@ -23,7 +23,7 @@ vi.mock("../back-end/db", () => {
       calls.push(`${name}.delete:${id}`);
       if (name === "species" && state.speciesDeleteFails) throw new Error("locked");
     }),
-    getList: vi.fn(async () => ({ items: name === "details" ? state.detailRows : [] })),
+    getList: vi.fn(async () => ({ items: name === "details" ? state.detailRows : state.speciesRows })),
     getFullList: vi.fn(async () => (name === "details" ? state.detailRows : [])),
   });
   return { default: { collection, filter: (q: string) => q } };
@@ -38,6 +38,7 @@ beforeEach(() => {
   state.detailsFails = false;
   state.speciesDeleteFails = false;
   state.detailRows = [];
+  state.speciesRows = [];
 });
 
 describe("createPlant", () => {
@@ -164,6 +165,21 @@ describe("section sources", () => {
     await expect(createPlant({ commonName: "Narra", sources }, undefined, images)).rejects.toThrow(/Nothing was saved/);
     await expect(updatePlant("plant1plant1plan", { commonName: "Narra", sources }, undefined, images)).rejects.toThrow(
       /Nothing was saved/
+    );
+    expect(calls).toEqual([]);
+  });
+});
+
+describe("origin", () => {
+  it("is saved with the plant", async () => {
+    await createPlant({ commonName: "Narra", origin: "native" });
+    expect(speciesBodies[0]).toMatchObject({ origin: "Native" });
+  });
+
+  it("stops the save when the database has no origin field", async () => {
+    state.speciesRows = [{ commonName: "Molave" }];
+    await expect(updatePlant("plant1plant1plan", { commonName: "Narra", origin: "Endemic" })).rejects.toThrow(
+      /no "origin" field/
     );
     expect(calls).toEqual([]);
   });

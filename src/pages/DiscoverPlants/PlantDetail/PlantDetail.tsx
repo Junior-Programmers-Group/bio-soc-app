@@ -7,6 +7,7 @@ import type { SectionPhoto } from "../../../types/records";
 import { fetchPlantById } from "../../../services/plantService";
 import { errorMessage } from "../../../services/errors";
 import ConservationBlocks from "./ConservationBlocks";
+import { originLabel } from "../../../lib/origin";
 import { habitsOf, habitText } from "../../../lib/growthHabit";
 import { describedBy } from "../../../lib/format";
 import { useIsMobile } from "../../../hooks/useMediaQuery";
@@ -169,6 +170,7 @@ export default function PlantDetail() {
     { k: "Genus", v: plant.genus || "-", italic: true },
     { k: "Described", v: described || "-" },
     { k: "Growth habit", v: habitText(habitsOf(plant.growthHabit)) || "-" },
+    { k: "Origin", v: originLabel(plant.origin) || "-" },
   ];
 
   const ladder: Array<{ rank: string; name: string; italic?: boolean }> = [

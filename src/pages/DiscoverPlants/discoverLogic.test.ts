@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Plant } from "../../types/plant";
 import {
-  buildHabitRows,
+  buildHabitRows, buildOriginRows,
   buildNationalRows,
   buildRankFilters,
   buildStatusRows,
@@ -185,5 +185,23 @@ describe("national status", () => {
       ["All", 3], ["CR", 0], ["EN", 0], ["VU", 1], ["OTS", 1], ["OWS", 0], ["NONE", 1],
     ]);
     expect(buildNationalRows([withDenr[0]], {}).some((r) => r.key === "NONE")).toBe(false);
+  });
+});
+
+describe("origin", () => {
+  const rooted = [{ ...narra, origin: "Endemic" }, { ...papaya, origin: "Cultivated" }, mahogany];
+
+  it("filters by origin", () => {
+    const named = (origin: "Native" | "Introduced") =>
+      visiblePlants(rooted, "", "all", {}, "All", "az", [], "All", origin).map((p) => p.commonName);
+    expect(named("Native")).toEqual(["Narra"]);
+    expect(named("Introduced")).toEqual(["Papaya"]);
+  });
+
+  it("counts each origin", () => {
+    expect(buildOriginRows(rooted, {}).map((r) => [r.key, r.count])).toEqual([
+      ["All", 3], ["Native", 1], ["Endemic", 1], ["Introduced", 1],
+      ["Cultivated", 1], ["Casual", 0], ["Naturalised", 0], ["Invasive", 0],
+    ]);
   });
 });

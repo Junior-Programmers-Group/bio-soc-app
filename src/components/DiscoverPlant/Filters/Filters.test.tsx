@@ -18,6 +18,9 @@ const open = (habit: HabitFilter) =>
         { key: "Shrub", count: 4 },
         { key: "Vine", count: 2 },
       ]}
+      originRows={[{ key: "All", label: "Any origin", count: 0 }]}
+      origin="All"
+      onOrigin={() => {}}
       habit={habit}
       onHabit={onHabit}
       onRank={() => {}}
