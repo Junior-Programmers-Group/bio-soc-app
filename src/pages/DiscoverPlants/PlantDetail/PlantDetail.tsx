@@ -7,7 +7,8 @@ import type { SectionPhoto } from "../../../types/records";
 import { fetchPlantById } from "../../../services/plantService";
 import { errorMessage } from "../../../services/errors";
 import ConservationBlocks from "./ConservationBlocks";
-import { habitOf } from "../../../lib/growthHabit";
+import { originLabel } from "../../../lib/origin";
+import { habitsOf, habitText } from "../../../lib/growthHabit";
 import { describedBy } from "../../../lib/format";
 import { useIsMobile } from "../../../hooks/useMediaQuery";
 import SectionGallery from "./SectionGallery";
@@ -168,7 +169,8 @@ export default function PlantDetail() {
     { k: "Family", v: plant.family || "-" },
     { k: "Genus", v: plant.genus || "-", italic: true },
     { k: "Described", v: described || "-" },
-    { k: "Growth habit", v: habitOf(plant.growthHabit) || "-" },
+    { k: "Growth habit", v: habitText(habitsOf(plant.growthHabit)) || "-" },
+    { k: "Origin", v: originLabel(plant.origin) || "-" },
   ];
 
   const ladder: Array<{ rank: string; name: string; italic?: boolean }> = [
@@ -179,6 +181,9 @@ export default function PlantDetail() {
     { rank: "Genus", name: plant.genus || "-", italic: true },
     { rank: "Species", name: plant.scientificName || "-", italic: true },
   ];
+
+  // a 1200 px copy: originals are large and often arrive cut off
+  const mainPhoto = plant.medium || plant.image;
 
   // laid over the main photo; both only exist when the plant has one
   const openPhoto = plant.image && (
@@ -191,7 +196,7 @@ export default function PlantDetail() {
   );
   const photoViewer = photoOpen && plant.image && (
     <PhotoViewer
-      photos={[{ name: plant.image, url: plant.image }]}
+      photos={[{ name: plant.image, url: mainPhoto ?? plant.image }]}
       label={plant.commonName}
       index={0}
       onChange={() => {}}
@@ -204,7 +209,7 @@ export default function PlantDetail() {
     return (
       <div className={`flora ${styles.mobilePage}`}>
         <div className={styles.mobileHero}>
-          <PlantPhoto src={plant.image} alt={plant.commonName} stripe={10} label />
+          <PlantPhoto src={mainPhoto} alt={plant.commonName} stripe={10} label />
           {openPhoto}
           <div className={styles.mobileButtons}>
             <button type="button" className={styles.circleBtn} onClick={back} aria-label="Back">
@@ -287,7 +292,7 @@ export default function PlantDetail() {
 
       <div className={styles.top}>
         <div className={styles.photo}>
-          <PlantPhoto src={plant.image} alt={plant.commonName} stripe={12} label labelSize={12} />
+          <PlantPhoto src={mainPhoto} alt={plant.commonName} stripe={12} label labelSize={12} />
           {openPhoto}
         </div>
         <div className={styles.info}>

@@ -5,6 +5,8 @@ import {
   type HabitRow,
   type NationalFilter,
   type NationalRow,
+  type OriginFilter,
+  type OriginRow,
   type RankFilter,
   type RankKey,
   type StatusFilter,
@@ -42,18 +44,18 @@ function TaxSelect({ filter, onChange, compact = false }: SelectProps) {
   );
 }
 
-/** The growth habit drop-down (Tree, Shrub, Herbaceous). */
-function HabitSelect({ rows, value, onChange, compact = false }: {
-  rows: HabitRow[];
-  value: HabitFilter;
-  onChange: (habit: HabitFilter) => void;
+/** The origin drop-down. Native includes endemic, and Introduced includes its four kinds. */
+function OriginSelect({ rows, value, onChange, compact = false }: {
+  rows: OriginRow[];
+  value: OriginFilter;
+  onChange: (origin: OriginFilter) => void;
   compact?: boolean;
 }) {
   return (
     <div className={`${styles.field} ${compact ? styles.fieldCompact : ""}`}>
-      <span className={styles.fieldLabel}>Growth habit</span>
+      <span className={styles.fieldLabel}>Origin</span>
       <Dropdown
-        ariaLabel="Growth habit"
+        ariaLabel="Origin"
         active={value !== "All"}
         options={rows.map((row) => ({
           value: row.key,
@@ -64,6 +66,33 @@ function HabitSelect({ rows, value, onChange, compact = false }: {
         onChange={onChange}
       />
     </div>
+  );
+}
+
+/** One button per growth habit; several can be on, and a plant with any of them shows. */
+function HabitPicker({ rows, value, onChange }: {
+  rows: HabitRow[];
+  value: HabitFilter;
+  onChange: (habits: HabitFilter) => void;
+}) {
+  return (
+    <>
+      {rows.map(({ key, count }) => {
+        const on = value.includes(key);
+        return (
+          <button
+            key={key}
+            type="button"
+            className={styles.habit}
+            aria-pressed={on}
+            onClick={() => onChange(on ? value.filter((h) => h !== key) : [...value, key])}
+          >
+            {key}
+            <span className={styles.habitCount}>{count}</span>
+          </button>
+        );
+      })}
+    </>
   );
 }
 
@@ -81,6 +110,9 @@ interface CommonProps {
   nationalRows: NationalRow[];
   national: NationalFilter;
   onNational: (status: NationalFilter) => void;
+  originRows: OriginRow[];
+  origin: OriginFilter;
+  onOrigin: (origin: OriginFilter) => void;
   habitRows: HabitRow[];
   habit: HabitFilter;
   onHabit: (habit: HabitFilter) => void;
@@ -96,7 +128,7 @@ const moreRanks = (filters: RankFilter[]) => filters.filter((f) => MORE_RANKS.in
 
 /** Desktop filter sidebar. */
 export function FilterSidebar(props: CommonProps) {
-  const { rankFilters, statusRows, status, onStatus, nationalRows, national, onNational, habitRows, habit, onHabit, onRank, onClear, hasFilter, moreOpen, onToggleMore } = props;
+  const { originRows, origin, onOrigin, rankFilters, statusRows, status, onStatus, nationalRows, national, onNational, habitRows, habit, onHabit, onRank, onClear, hasFilter, moreOpen, onToggleMore } = props;
   const moreCount = moreRanks(rankFilters).filter((f) => f.value).length;
 
   return (
@@ -124,7 +156,14 @@ export function FilterSidebar(props: CommonProps) {
         <StatusSelect ariaLabel="National conservation status" choices={nationalChoices(nationalRows)} value={national} onChange={onNational} />
       </div>
 
-      <HabitSelect rows={habitRows} value={habit} onChange={onHabit} />
+      <OriginSelect rows={originRows} value={origin} onChange={onOrigin} />
+
+      <div className={styles.statusBlock}>
+        <span className={styles.statusTitle}>Growth habit</span>
+        <div className={styles.habits} role="group" aria-label="Growth habit">
+          <HabitPicker rows={habitRows} value={habit} onChange={onHabit} />
+        </div>
+      </div>
 
       <div className={styles.moreBlock}>
         <button type="button" className={styles.moreToggle} onClick={onToggleMore} aria-expanded={moreOpen}>
@@ -151,7 +190,7 @@ interface SheetProps extends CommonProps {
 
 /** Phone filter bottom sheet. */
 export function FilterSheet(props: SheetProps) {
-  const { rankFilters, statusRows, status, onStatus, nationalRows, national, onNational, habitRows, habit, onHabit, onRank, onClear, moreOpen, onToggleMore, count, countWord, onClose } = props;
+  const { originRows, origin, onOrigin, rankFilters, statusRows, status, onStatus, nationalRows, national, onNational, habitRows, habit, onHabit, onRank, onClear, moreOpen, onToggleMore, count, countWord, onClose } = props;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -187,7 +226,14 @@ export function FilterSheet(props: SheetProps) {
         </div>
 
         <div className={styles.sheetGrid}>
-          <HabitSelect rows={habitRows} value={habit} onChange={onHabit} compact />
+          <OriginSelect rows={originRows} value={origin} onChange={onOrigin} compact />
+        </div>
+
+        <div className={styles.chipsBlock}>
+          <span className={styles.chipsTitle}>Growth habit</span>
+          <div className={styles.habits} role="group" aria-label="Growth habit">
+            <HabitPicker rows={habitRows} value={habit} onChange={onHabit} />
+          </div>
         </div>
 
         <button type="button" className={styles.sheetMore} onClick={onToggleMore} aria-expanded={moreOpen}>

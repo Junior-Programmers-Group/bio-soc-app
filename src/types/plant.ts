@@ -14,6 +14,7 @@ export interface Plant {
   commonNames?: string;  // Every common name exactly as stored, separated by " / "
   image?: string;  // Image from species collection
   thumbnail?: string;  // Smaller copy for lists and cards
+  medium?: string;  // Copy 1200 px wide, for the plant page
   
   // Species Metadata
   genus?: string;  // Reference to genus name or ID
@@ -22,7 +23,8 @@ export interface Plant {
   botanicalAbbreviation?: string;  // Shown beside the scientific name
   year?: number;  // Year of scientific description
   conservationStatus?: string;  // Conservation status
-  growthHabit?: string;  // Tree, Shrub or Herbaceous
+  growthHabit?: string;  // one or more of Tree, Shrub, Herbaceous, Grass, Vine, comma separated
+  origin?: string;  // Native, Endemic, Introduced, or a kind of introduced (see lib/origin)
   iucnCategory?: string;  // Global status: IUCN code, e.g. "LC". Empty = not recorded
   denrClassification?: string;  // National status: DENR code, e.g. "OWS". Empty = not recorded
   iucnYear?: number;  // Year of the IUCN assessment. Unset = not recorded

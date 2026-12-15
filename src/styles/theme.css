@@ -25,6 +25,8 @@
   --dash: #b9c6bd;
 
   /* primary (spruce) */
+  /* the green of every navbar */
+  --nav-bg: rgba(10, 30, 20, 0.95);
   --primary: #1d4a3c;
   --primary-hover: #163a2f;
   --primary-tint: #e8efeb;

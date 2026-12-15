@@ -41,9 +41,14 @@ describe("growth habit", () => {
     expect(payloadFromForm(form).growthHabit).toBe("Shrub");
   });
 
+  it("keeps several habits", () => {
+    const form = formFromPlant(plant({ growthHabit: "Shrub, Vine" }));
+    expect(payloadFromForm(form).growthHabit).toBe("Shrub, Vine");
+  });
+
   it("starts empty for a new plant and drops unknown text", () => {
     expect(EMPTY_FORM.growthHabit).toBe("");
-    expect(formFromPlant(plant({ growthHabit: "Vine" })).growthHabit).toBe("");
+    expect(formFromPlant(plant({ growthHabit: "Palm" })).growthHabit).toBe("");
   });
 });
 

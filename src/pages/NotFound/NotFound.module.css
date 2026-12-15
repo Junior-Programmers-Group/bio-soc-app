@@ -106,28 +106,14 @@
 
 .mobileBrand {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  align-self: flex-start;
-  padding: 14px 20px;
-  color: var(--ink);
-}
-
-.mobileBrand:hover {
-  color: var(--ink);
-  text-decoration: none;
+  align-self: stretch;
+  padding: calc(8px + env(safe-area-inset-top)) 20px 8px;
+  background: var(--nav-bg);
 }
 
 .mobileBrand img {
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
-}
-
-.mobileBrand span {
-  font-family: var(--font-serif);
-  font-size: 18px;
-  font-weight: 600;
+  height: 60px;
+  width: auto;
 }
 
 @media (max-width: 768px) {

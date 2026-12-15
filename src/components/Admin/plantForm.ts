@@ -1,7 +1,8 @@
 import type { PlantInput } from "../../services/plantAdmin";
 import type { Plant } from "../../types/plant";
 import { SECTION_KEYS, type SectionImages, type SectionKey } from "../../types/records";
-import { habitOf } from "../../lib/growthHabit";
+import { originOf } from "../../lib/origin";
+import { habitsOf, habitText } from "../../lib/growthHabit";
 import { denrOf, iucnOf, isWebUrl, iucnYearOf, FIRST_IUCN_YEAR } from "../../lib/conservation";
 import { categoryOf, type StatusKey } from "../../lib/status";
 import { SOURCE_KEYS, sourcesOf, titleFromUrl, type SourceKey } from "../../lib/sources";
@@ -29,6 +30,7 @@ export interface PlantFormData {
   conservationStatus: string;
   /** Tree, Shrub or Herbaceous; empty when not recorded. */
   growthHabit: string;
+  origin: string;
   /** IUCN code ("" = not recorded). Kept so editing a plant does not lose it; the form fields come with the plant form item. */
   iucnCategory: string;
   /** DENR code ("" = not recorded). */
@@ -68,6 +70,7 @@ export const EMPTY_FORM: PlantFormData = {
   year: "",
   conservationStatus: "",
   growthHabit: "",
+  origin: "",
   iucnCategory: "",
   denrClassification: "",
   iucnYear: "",
@@ -95,7 +98,8 @@ export const formFromPlant = (plant: Plant): PlantFormData => ({
   botanicalAbbreviation: plant.botanicalAbbreviation ?? "",
   year: plant.year ? String(plant.year) : "",
   conservationStatus: plant.conservationStatus ?? "",
-  growthHabit: habitOf(plant.growthHabit),
+  growthHabit: habitText(habitsOf(plant.growthHabit)),
+  origin: originOf(plant.origin),
   iucnCategory: iucnOf(plant.iucnCategory),
   denrClassification: denrOf(plant.denrClassification),
   iucnYear: plant.iucnYear ? String(plant.iucnYear) : "",
@@ -154,6 +158,7 @@ export const payloadFromForm = (data: PlantFormData, code?: string): PlantInput 
   year: data.year ? Number(data.year) : undefined,
   conservationStatus: data.conservationStatus,
   growthHabit: data.growthHabit,
+  origin: data.origin,
   iucnCategory: data.iucnCategory,
   denrClassification: data.denrClassification,
   iucnYear: data.iucnYear,

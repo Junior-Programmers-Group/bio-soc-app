@@ -35,10 +35,29 @@
   flex-direction: column;
   gap: 18px;
   align-self: start;
+  /* stays in view while the plants scroll, with its own scrollbar when taller than the window */
+  position: sticky;
+  top: 16px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 18px;
+}
+
+/* the sidebar scrolls, so a floating list would be cut off: open it in place instead */
+.sidebar [role="listbox"],
+.sidebar [role="group"][aria-label$="options"] {
+  position: static;
+  width: auto;
+  max-width: none;
+  margin-top: 4px;
+}
+
+/* a scrolling column must not squash its blocks */
+.sidebar > * {
+  flex-shrink: 0;
 }
 
 .sidebarHead {
@@ -113,6 +132,38 @@
   padding: 1px 6px;
   border-radius: 999px;
   background: var(--primary-tint);
+}
+
+.habits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.habit {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.habit[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--surface);
+}
+
+.habitCount {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0.7;
 }
 
 /* ---------- phone bottom sheet ---------- */

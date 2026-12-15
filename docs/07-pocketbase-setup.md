@@ -109,7 +109,7 @@ Every printed QR code contains `<site address>/discover/plants/<plant id>`. Neve
 - for nginx: the owner and free space of `proxy_temp_path`, and try `proxy_buffering off;` for that location;
 - whether a firewall, CDN or antivirus gateway is cutting long responses.
 
-**Thumbnails.** The site now asks for 400x300 copies of images in lists (smaller and faster). PocketBase only makes them if the field allows that size: open `species` > field `field` > options > **Thumb sizes**, add `400x300`, save. Until then the full image is sent, as before.
+**Thumbnails.** The site now asks for 400x300 copies of images in lists (smaller and faster). PocketBase only makes them if the field allows that size: open `species` > field `field` > options > **Thumb sizes**, add `400x300` (lists) and `1200x0` (plant page), save. Until then the full image is sent, as before.
 
 ## 9. Sources on plant sections (added 2026-12-14)
 
@@ -122,3 +122,13 @@ In the `details` collection add a field:
 - Required: **no**
 
 Without it, saving a plant with sources shows "The sources were not stored", because PocketBase silently drops unknown fields. Afterwards, export the schema again (section 4).
+
+## 10. Plant origin (added 2026-12-15)
+
+In the `species` collection add a field:
+
+- Name: `origin`
+- Type: **Plain text**
+- Required: **no**
+
+It only adds a field, so the live site is not affected. Without it, saving a plant with an origin is refused with a message naming this section. Afterwards, export the schema again (section 4).

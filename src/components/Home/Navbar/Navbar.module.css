@@ -7,7 +7,7 @@
   left: 0;
   right: 0;
   z-index: 100;
-  height: 64px;
+  height: 76px;
   padding: 0 40px;
   display: flex;
   align-items: center;
@@ -23,7 +23,7 @@
 
 .scrolled {
   text-shadow: none;
-  background: rgba(10, 30, 20, 0.95);
+  background: var(--nav-bg);
   backdrop-filter: blur(10px);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 }
@@ -38,9 +38,13 @@
 }
 
 .logo {
-  width: 52px;
-  height: 52px;
-  object-fit: contain;
+  height: 64px;
+  width: auto;
+}
+
+/* the same help the text gets over a bright photo */
+.header:not(.scrolled) .logo {
+  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.45));
 }
 
 
@@ -144,7 +148,7 @@
 
 .menu {
   position: absolute;
-  top: 72px;
+  top: 84px;
   right: 16px;
   width: 240px;
   display: flex;
@@ -213,8 +217,8 @@
 @media (max-width: 768px) {
   .header {
     height: auto;
-    padding: calc(12px + env(safe-area-inset-top)) 20px 12px;
-    background: rgba(10, 30, 20, 0.95);
+    padding: calc(8px + env(safe-area-inset-top)) 20px 8px;
+    background: var(--nav-bg);
     backdrop-filter: blur(10px);
   }
 
@@ -227,6 +231,6 @@
   }
 
   .menu {
-    top: calc(68px + env(safe-area-inset-top));
+    top: calc(84px + env(safe-area-inset-top));
   }
 }

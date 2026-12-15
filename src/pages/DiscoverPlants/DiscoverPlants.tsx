@@ -17,6 +17,7 @@ import { STATUS_OPTIONS } from "../../lib/status";
 import { useIsMobile } from "../../hooks/useMediaQuery";
 import {
   buildHabitRows,
+  buildOriginRows,
   buildNationalRows,
   buildRankFilters,
   buildStatusRows,
@@ -25,13 +26,13 @@ import {
   visiblePlants,
   type HabitFilter,
   type NationalFilter,
+  type OriginFilter,
   type RankKey,
   type SearchMode,
   type StatusFilter,
   type Taxonomy,
 } from "./discoverLogic";
 import styles from "./DiscoverPlants.module.css";
-import Wordmark from "../../components/Flora/Wordmark";
 
 export default function DiscoverPlants() {
   const isMobile = useIsMobile();
@@ -46,7 +47,8 @@ export default function DiscoverPlants() {
   const [mode, setMode] = useState<SearchMode>("all");
   const [taxonomy, setTaxonomy] = useState<Taxonomy>({});
   const [status, setStatus] = useState<StatusFilter>("All");
-  const [habit, setHabit] = useState<HabitFilter>("All");
+  const [habit, setHabit] = useState<HabitFilter>([]);
+  const [origin, setOrigin] = useState<OriginFilter>("All");
   const [national, setNational] = useState<NationalFilter>("All");
   const [moreOpen, setMoreOpen] = useState(false);
   const [sort, setSort] = useState<"az" | "za">("az");
@@ -83,10 +85,11 @@ export default function DiscoverPlants() {
   const rankFilters = useMemo(() => buildRankFilters(searched, taxonomy), [searched, taxonomy]);
   const statusRows = useMemo(() => buildStatusRows(searched, taxonomy), [searched, taxonomy]);
   const habitRows = useMemo(() => buildHabitRows(searched, taxonomy), [searched, taxonomy]);
+  const originRows = useMemo(() => buildOriginRows(searched, taxonomy), [searched, taxonomy]);
   const nationalRows = useMemo(() => buildNationalRows(searched, taxonomy), [searched, taxonomy]);
   const items = useMemo(
-    () => visiblePlants(plants, query, mode, taxonomy, status, sort, habit, national),
-    [plants, query, mode, taxonomy, status, sort, habit, national]
+    () => visiblePlants(plants, query, mode, taxonomy, status, sort, habit, national, origin),
+    [plants, query, mode, taxonomy, status, sort, habit, national, origin]
   );
 
   const onRank = (key: RankKey, value: string) => {
@@ -115,7 +118,16 @@ export default function DiscoverPlants() {
           },
         ]
       : []),
-    ...(habit !== "All" ? [{ rank: "Growth habit", value: habit, remove: () => setHabit("All") }] : []),
+    ...(origin !== "All"
+      ? [
+          {
+            rank: "Origin",
+            value: originRows.find((r) => r.key === origin)?.label ?? origin,
+            remove: () => setOrigin("All"),
+          },
+        ]
+      : []),
+    ...habit.map((h) => ({ rank: "Growth habit", value: h, remove: () => setHabit((chosen) => chosen.filter((c) => c !== h)) })),
   ];
   const hasFilter = chips.length > 0;
   const countWord = items.length === 1 ? "plant" : "plants";
@@ -123,14 +135,16 @@ export default function DiscoverPlants() {
   const clearFilters = () => {
     setTaxonomy({});
     setStatus("All");
-    setHabit("All");
+    setHabit([]);
+    setOrigin("All");
     setNational("All");
   };
   const clearAll = () => {
     setQuery("");
     setTaxonomy({});
     setStatus("All");
-    setHabit("All");
+    setHabit([]);
+    setOrigin("All");
     setNational("All");
     setMode("all");
   };
@@ -145,6 +159,9 @@ export default function DiscoverPlants() {
     nationalRows,
     national,
     onNational: setNational,
+    originRows,
+    origin,
+    onOrigin: setOrigin,
     habitRows,
     habit,
     onHabit: setHabit,
@@ -185,8 +202,7 @@ export default function DiscoverPlants() {
       <div className={`flora ${styles.mobilePage}`}>
         <div className={styles.mobileTop}>
           <Link to="/" className={styles.mobileBrand}>
-            <img src="/logo-flora-dark.png" alt="" />
-            <Wordmark size="sm" />
+            <img src="/FloraLogo.svg" alt="Flora, NDDU Botanical Repository" />
           </Link>
           <h1 className={styles.mobileTitle}>Discover plants</h1>
           <div className={styles.mobileSearchRow}>
@@ -302,7 +318,7 @@ export default function DiscoverPlants() {
           {hasFilter && (
             <div className={styles.chips}>
               {chips.map((chip) => (
-                <button key={chip.rank} type="button" className={styles.chip} onClick={chip.remove}>
+                <button key={`${chip.rank}-${chip.value}`} type="button" className={styles.chip} onClick={chip.remove}>
                   <span className={styles.chipRank}>{chip.rank}:</span>
                   <span className={styles.chipValue}>{chip.value}</span>
                   <i className="bi bi-x"></i>
