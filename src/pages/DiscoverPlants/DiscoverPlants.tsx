@@ -46,7 +46,7 @@ export default function DiscoverPlants() {
   const [mode, setMode] = useState<SearchMode>("all");
   const [taxonomy, setTaxonomy] = useState<Taxonomy>({});
   const [status, setStatus] = useState<StatusFilter>("All");
-  const [habit, setHabit] = useState<HabitFilter>("All");
+  const [habit, setHabit] = useState<HabitFilter>([]);
   const [national, setNational] = useState<NationalFilter>("All");
   const [moreOpen, setMoreOpen] = useState(false);
   const [sort, setSort] = useState<"az" | "za">("az");
@@ -115,7 +115,7 @@ export default function DiscoverPlants() {
           },
         ]
       : []),
-    ...(habit !== "All" ? [{ rank: "Growth habit", value: habit, remove: () => setHabit("All") }] : []),
+    ...habit.map((h) => ({ rank: "Growth habit", value: h, remove: () => setHabit((chosen) => chosen.filter((c) => c !== h)) })),
   ];
   const hasFilter = chips.length > 0;
   const countWord = items.length === 1 ? "plant" : "plants";
@@ -123,14 +123,14 @@ export default function DiscoverPlants() {
   const clearFilters = () => {
     setTaxonomy({});
     setStatus("All");
-    setHabit("All");
+    setHabit([]);
     setNational("All");
   };
   const clearAll = () => {
     setQuery("");
     setTaxonomy({});
     setStatus("All");
-    setHabit("All");
+    setHabit([]);
     setNational("All");
     setMode("all");
   };
@@ -302,7 +302,7 @@ export default function DiscoverPlants() {
           {hasFilter && (
             <div className={styles.chips}>
               {chips.map((chip) => (
-                <button key={chip.rank} type="button" className={styles.chip} onClick={chip.remove}>
+                <button key={`${chip.rank}-${chip.value}`} type="button" className={styles.chip} onClick={chip.remove}>
                   <span className={styles.chipRank}>{chip.rank}:</span>
                   <span className={styles.chipValue}>{chip.value}</span>
                   <i className="bi bi-x"></i>

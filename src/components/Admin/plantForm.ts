@@ -1,7 +1,7 @@
 import type { PlantInput } from "../../services/plantAdmin";
 import type { Plant } from "../../types/plant";
 import { SECTION_KEYS, type SectionImages, type SectionKey } from "../../types/records";
-import { habitOf } from "../../lib/growthHabit";
+import { habitsOf, habitText } from "../../lib/growthHabit";
 import { denrOf, iucnOf, isWebUrl, iucnYearOf, FIRST_IUCN_YEAR } from "../../lib/conservation";
 import { categoryOf, type StatusKey } from "../../lib/status";
 import { SOURCE_KEYS, sourcesOf, titleFromUrl, type SourceKey } from "../../lib/sources";
@@ -95,7 +95,7 @@ export const formFromPlant = (plant: Plant): PlantFormData => ({
   botanicalAbbreviation: plant.botanicalAbbreviation ?? "",
   year: plant.year ? String(plant.year) : "",
   conservationStatus: plant.conservationStatus ?? "",
-  growthHabit: habitOf(plant.growthHabit),
+  growthHabit: habitText(habitsOf(plant.growthHabit)),
   iucnCategory: iucnOf(plant.iucnCategory),
   denrClassification: denrOf(plant.denrClassification),
   iucnYear: plant.iucnYear ? String(plant.iucnYear) : "",

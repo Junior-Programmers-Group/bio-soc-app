@@ -33,7 +33,7 @@ The single `conservationStatus` text field is split into a global (IUCN) and a n
 | `denrClassification` | DENR code: CR, EN, VU, OTS, OWS | Empty means not recorded. |
 | `denrDao` | DENR Administrative Order the classification comes from, e.g. `DAO 2017-11` | Optional free text. Not assigned automatically, and the newest DAO is not assumed to apply to a plant. |
 | `denrListing` | Page, annex, section or entry in that order | Optional free text. |
-| `growthHabit` | `Tree`, `Shrub` or `Herbaceous` | Optional. Empty means not recorded. |
+| `growthHabit` | `Tree`, `Shrub`, `Grass`, `Vine`, `Herbaceous` | Optional text. A plant can have several, comma separated (`Shrub, Vine`). Empty means not recorded. |
 | `conservationStatus` | The old single status text | **Kept, no longer read or shown.** The admin form shows it as a read-only note while the BioSociety re-enters each plant. Remove it once every plant has been checked. |
 
 - All of these were added by hand in the PocketBase admin and are in `schema/pb_schema.json`. Every one is an optional plain **text** field (the year and the link are text too, not a number or URL field). The checks (codes, year, link) live in the app (`src/lib/conservation.ts`, `plantForm.ts`) and are **not** enforced by PocketBase field rules.

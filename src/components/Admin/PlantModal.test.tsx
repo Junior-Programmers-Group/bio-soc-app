@@ -81,3 +81,19 @@ describe("PlantModal tabs", () => {
     expect(updatePlant).not.toHaveBeenCalled();
   });
 });
+
+describe("PlantModal growth habit", () => {
+  afterEach(cleanup);
+
+  it("lets several habits be picked and unpicked", () => {
+    open({ ...akasya, growthHabit: "Shrub" });
+    expect(pressed("Shrub")).toBe("true");
+    expect(pressed("Vine")).toBe("false");
+    press("Vine");
+    expect(pressed("Shrub")).toBe("true");
+    expect(pressed("Vine")).toBe("true");
+    press("Shrub");
+    expect(pressed("Shrub")).toBe("false");
+    expect(pressed("Vine")).toBe("true");
+  });
+});

@@ -116,9 +116,39 @@ describe("visiblePlants", () => {
       { ...mahogany, growthHabit: "tree" },
       { ...papaya, growthHabit: "" },
     ];
-    expect(visiblePlants(withHabit, "", "all", {}, "All", "az", "Tree").map((p) => p.commonName)).toEqual(["Mahogany", "Narra"]);
-    expect(visiblePlants(withHabit, "", "all", {}, "All", "az", "Shrub")).toEqual([]);
+    expect(visiblePlants(withHabit, "", "all", {}, "All", "az", ["Tree"]).map((p) => p.commonName)).toEqual(["Mahogany", "Narra"]);
+    expect(visiblePlants(withHabit, "", "all", {}, "All", "az", ["Shrub"])).toEqual([]);
     expect(visiblePlants(withHabit, "", "all", {}, "All", "az")).toHaveLength(3);
+  });
+});
+
+describe("plants with several growth habits", () => {
+  const climbers = [{ ...narra, growthHabit: "Shrub, Vine" }, { ...papaya, growthHabit: "Grass" }];
+
+  it("show under each of their habits", () => {
+    const named = (...habits: Array<"Shrub" | "Vine" | "Tree" | "Grass">) =>
+      visiblePlants(climbers, "", "all", {}, "All", "az", habits).map((p) => p.commonName);
+    expect(named("Shrub")).toEqual(["Narra"]);
+    expect(named("Vine")).toEqual(["Narra"]);
+    expect(named("Tree")).toEqual([]);
+  });
+
+  it("show when they have any of the chosen habits", () => {
+    const named = (...habits: Array<"Shrub" | "Vine" | "Tree" | "Grass">) =>
+      visiblePlants(climbers, "", "all", {}, "All", "az", habits).map((p) => p.commonName);
+    expect(named("Grass", "Vine")).toEqual(["Narra", "Papaya"]);
+    expect(named("Tree", "Grass")).toEqual(["Papaya"]);
+    expect(named()).toEqual(["Narra", "Papaya"]);
+  });
+
+  it("are counted under each of their habits", () => {
+    expect(buildHabitRows(climbers, {}).map((r) => [r.key, r.count])).toEqual([
+      ["Tree", 0],
+      ["Shrub", 1],
+      ["Grass", 1],
+      ["Vine", 1],
+      ["Herbaceous", 0],
+    ]);
   });
 });
 
@@ -126,9 +156,10 @@ describe("buildHabitRows", () => {
   it("counts each habit within the current search", () => {
     const rows = buildHabitRows([{ ...narra, growthHabit: "Tree" }, { ...papaya, growthHabit: "Shrub" }, mahogany], {});
     expect(rows.map((r) => [r.key, r.count])).toEqual([
-      ["All", 3],
       ["Tree", 1],
       ["Shrub", 1],
+      ["Grass", 0],
+      ["Vine", 0],
       ["Herbaceous", 0],
     ]);
   });
@@ -143,8 +174,8 @@ describe("national status", () => {
 
   it("filters by DENR classification, independent of the IUCN status", () => {
     // narra and mahogany are both IUCN VU, but only narra is DENR VU
-    expect(visiblePlants(withDenr, "", "all", {}, "VU", "az", "All", "VU").map((p) => p.commonName)).toEqual(["Narra"]);
-    expect(visiblePlants(withDenr, "", "all", {}, "All", "az", "All", "NONE").map((p) => p.commonName)).toEqual(["Papaya"]);
+    expect(visiblePlants(withDenr, "", "all", {}, "VU", "az", [], "VU").map((p) => p.commonName)).toEqual(["Narra"]);
+    expect(visiblePlants(withDenr, "", "all", {}, "All", "az", [], "NONE").map((p) => p.commonName)).toEqual(["Papaya"]);
     expect(visiblePlants(withDenr, "", "all", {}, "All", "az")).toHaveLength(3);
   });
 

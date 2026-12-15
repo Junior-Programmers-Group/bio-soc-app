@@ -1,16 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { habitOf } from "./growthHabit";
+import { habitsOf, habitText } from "./growthHabit";
 
-describe("habitOf", () => {
-  it("accepts the three habits in any case", () => {
-    expect(habitOf("tree")).toBe("Tree");
-    expect(habitOf(" SHRUB ")).toBe("Shrub");
-    expect(habitOf("Herbaceous")).toBe("Herbaceous");
+describe("habitsOf", () => {
+  it("accepts each habit in any case", () => {
+    expect(habitsOf("tree")).toEqual(["Tree"]);
+    expect(habitsOf(" SHRUB ")).toEqual(["Shrub"]);
+    expect(habitsOf("Herbaceous")).toEqual(["Herbaceous"]);
+    expect(habitsOf("grass")).toEqual(["Grass"]);
+    expect(habitsOf("Vine")).toEqual(["Vine"]);
+  });
+
+  it("reads several habits, once each and in the listed order", () => {
+    expect(habitsOf("vine, Shrub,shrub")).toEqual(["Shrub", "Vine"]);
   });
 
   it("treats empty or unknown text as not recorded", () => {
-    expect(habitOf("")).toBe("");
-    expect(habitOf(undefined)).toBe("");
-    expect(habitOf("Vine")).toBe("");
+    expect(habitsOf("")).toEqual([]);
+    expect(habitsOf(undefined)).toEqual([]);
+    expect(habitsOf("Palm")).toEqual([]);
+    expect(habitsOf("Palm, Tree")).toEqual(["Tree"]);
+  });
+});
+
+describe("habitText", () => {
+  it("joins habits the way they are stored", () => {
+    expect(habitText(["Shrub", "Vine"])).toBe("Shrub, Vine");
+    expect(habitText([])).toBe("");
   });
 });

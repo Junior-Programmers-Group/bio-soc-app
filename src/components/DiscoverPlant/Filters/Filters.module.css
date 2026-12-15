@@ -35,6 +35,11 @@
   flex-direction: column;
   gap: 18px;
   align-self: start;
+  /* stays in view while the plants scroll; a sidebar taller than the window stops with its bottom showing */
+  position: sticky;
+  top: min(16px, calc(100dvh - var(--height, 0px) - 16px));
+  /* keeps its drop-down lists above the plant cards */
+  z-index: 20;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -113,6 +118,38 @@
   padding: 1px 6px;
   border-radius: 999px;
   background: var(--primary-tint);
+}
+
+.habits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.habit {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.habit[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--surface);
+}
+
+.habitCount {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0.7;
 }
 
 /* ---------- phone bottom sheet ---------- */

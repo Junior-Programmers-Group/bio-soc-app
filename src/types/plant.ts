@@ -22,7 +22,7 @@ export interface Plant {
   botanicalAbbreviation?: string;  // Shown beside the scientific name
   year?: number;  // Year of scientific description
   conservationStatus?: string;  // Conservation status
-  growthHabit?: string;  // Tree, Shrub or Herbaceous
+  growthHabit?: string;  // one or more of Tree, Shrub, Herbaceous, Grass, Vine, comma separated
   iucnCategory?: string;  // Global status: IUCN code, e.g. "LC". Empty = not recorded
   denrClassification?: string;  // National status: DENR code, e.g. "OWS". Empty = not recorded
   iucnYear?: number;  // Year of the IUCN assessment. Unset = not recorded

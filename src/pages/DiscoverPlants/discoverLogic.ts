@@ -2,12 +2,13 @@ import type { Plant } from "../../types/plant";
 import { startsAWord } from "../../lib/search";
 import { denrStatus, plantStatus, STATUS_OPTIONS, type DenrKey, type StatusKey } from "../../lib/status";
 import { DENR_CLASSIFICATIONS } from "../../lib/conservation";
-import { GROWTH_HABITS, habitOf, type GrowthHabit } from "../../lib/growthHabit";
+import { GROWTH_HABITS, habitsOf, type GrowthHabit } from "../../lib/growthHabit";
 
 export type SearchMode = "all" | "name" | "sci";
 export type StatusFilter = "All" | Exclude<StatusKey, "OTHER">;
 export type NationalFilter = "All" | DenrKey;
-export type HabitFilter = "All" | GrowthHabit;
+/** The chosen growth habits; none chosen means any. */
+export type HabitFilter = GrowthHabit[];
 export type RankKey = "kingdom" | "phylum" | "class" | "order" | "family" | "genus";
 export type Taxonomy = Partial<Record<RankKey, string>>;
 
@@ -119,22 +120,17 @@ export const buildNationalRows = (searched: Plant[], taxonomy: Taxonomy): Nation
 };
 
 export interface HabitRow {
-  key: HabitFilter;
-  label: string;
+  key: GrowthHabit;
   count: number;
 }
 
-/** "Any habit" and each growth habit, counted within the current query and ranks. */
+/** Each growth habit, counted within the current query and ranks. */
 export const buildHabitRows = (searched: Plant[], taxonomy: Taxonomy): HabitRow[] => {
   const pool = searched.filter((p) => fitsTaxonomy(p, taxonomy));
-  return [
-    { key: "All", label: "Any habit", count: pool.length },
-    ...GROWTH_HABITS.map((habit) => ({
-      key: habit,
-      label: habit,
-      count: pool.filter((p) => habitOf(p.growthHabit) === habit).length,
-    })),
-  ];
+  return GROWTH_HABITS.map((habit) => ({
+    key: habit,
+    count: pool.filter((p) => habitsOf(p.growthHabit).includes(habit)).length,
+  }));
 };
 
 /** The plants to show: search, ranks, status and growth habit applied, sorted by common name. */
@@ -145,14 +141,14 @@ export const visiblePlants = (
   taxonomy: Taxonomy,
   status: StatusFilter,
   sort: "az" | "za",
-  habit: HabitFilter = "All",
+  habits: HabitFilter = [],
   national: NationalFilter = "All"
 ): Plant[] =>
   plants
     .filter((p) => matchesQuery(p, query, mode))
     .filter((p) => fitsTaxonomy(p, taxonomy))
     .filter((p) => status === "All" || plantStatus(p).key === status)
-    .filter((p) => habit === "All" || habitOf(p.growthHabit) === habit)
+    .filter((p) => habits.length === 0 || habitsOf(p.growthHabit).some((h) => habits.includes(h)))
     .filter((p) => national === "All" || denrStatus(p).key === national)
     .sort((a, b) =>
       sort === "az" ? a.commonName.localeCompare(b.commonName) : b.commonName.localeCompare(a.commonName)

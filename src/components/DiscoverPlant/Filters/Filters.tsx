@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import {
   MORE_RANKS,
   type HabitFilter,
@@ -42,28 +42,30 @@ function TaxSelect({ filter, onChange, compact = false }: SelectProps) {
   );
 }
 
-/** The growth habit drop-down (Tree, Shrub, Herbaceous). */
-function HabitSelect({ rows, value, onChange, compact = false }: {
+/** One button per growth habit; several can be on, and a plant with any of them shows. */
+function HabitPicker({ rows, value, onChange }: {
   rows: HabitRow[];
   value: HabitFilter;
-  onChange: (habit: HabitFilter) => void;
-  compact?: boolean;
+  onChange: (habits: HabitFilter) => void;
 }) {
   return (
-    <div className={`${styles.field} ${compact ? styles.fieldCompact : ""}`}>
-      <span className={styles.fieldLabel}>Growth habit</span>
-      <Dropdown
-        ariaLabel="Growth habit"
-        active={value !== "All"}
-        options={rows.map((row) => ({
-          value: row.key,
-          label: row.label,
-          hint: row.key === "All" ? undefined : String(row.count),
-        }))}
-        value={value}
-        onChange={onChange}
-      />
-    </div>
+    <>
+      {rows.map(({ key, count }) => {
+        const on = value.includes(key);
+        return (
+          <button
+            key={key}
+            type="button"
+            className={styles.habit}
+            aria-pressed={on}
+            onClick={() => onChange(on ? value.filter((h) => h !== key) : [...value, key])}
+          >
+            {key}
+            <span className={styles.habitCount}>{count}</span>
+          </button>
+        );
+      })}
+    </>
   );
 }
 
@@ -98,9 +100,19 @@ const moreRanks = (filters: RankFilter[]) => filters.filter((f) => MORE_RANKS.in
 export function FilterSidebar(props: CommonProps) {
   const { rankFilters, statusRows, status, onStatus, nationalRows, national, onNational, habitRows, habit, onHabit, onRank, onClear, hasFilter, moreOpen, onToggleMore } = props;
   const moreCount = moreRanks(rankFilters).filter((f) => f.value).length;
+  const sidebar = useRef<HTMLElement>(null);
+
+  // CSS cannot read an element's own height, which the sticky position needs
+  useEffect(() => {
+    const el = sidebar.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => el.style.setProperty("--height", `${el.offsetHeight}px`));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <aside className={styles.sidebar} aria-label="Filters">
+    <aside ref={sidebar} className={styles.sidebar} aria-label="Filters">
       <div className={styles.sidebarHead}>
         <span className={styles.sidebarTitle}>Filters</span>
         {hasFilter && (
@@ -124,7 +136,12 @@ export function FilterSidebar(props: CommonProps) {
         <StatusSelect ariaLabel="National conservation status" choices={nationalChoices(nationalRows)} value={national} onChange={onNational} />
       </div>
 
-      <HabitSelect rows={habitRows} value={habit} onChange={onHabit} />
+      <div className={styles.statusBlock}>
+        <span className={styles.statusTitle}>Growth habit</span>
+        <div className={styles.habits} role="group" aria-label="Growth habit">
+          <HabitPicker rows={habitRows} value={habit} onChange={onHabit} />
+        </div>
+      </div>
 
       <div className={styles.moreBlock}>
         <button type="button" className={styles.moreToggle} onClick={onToggleMore} aria-expanded={moreOpen}>
@@ -186,8 +203,11 @@ export function FilterSheet(props: SheetProps) {
           <StatusSelect ariaLabel="National conservation status" choices={nationalChoices(nationalRows)} value={national} onChange={onNational} />
         </div>
 
-        <div className={styles.sheetGrid}>
-          <HabitSelect rows={habitRows} value={habit} onChange={onHabit} compact />
+        <div className={styles.chipsBlock}>
+          <span className={styles.chipsTitle}>Growth habit</span>
+          <div className={styles.habits} role="group" aria-label="Growth habit">
+            <HabitPicker rows={habitRows} value={habit} onChange={onHabit} />
+          </div>
         </div>
 
         <button type="button" className={styles.sheetMore} onClick={onToggleMore} aria-expanded={moreOpen}>

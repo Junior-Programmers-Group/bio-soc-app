@@ -5,7 +5,7 @@ import { createPlant, updatePlant } from "../../services/plantAdmin";
 import { errorMessage } from "../../services/errors";
 import { splitCommonNames } from "../../lib/format";
 import { DENR_CLASSIFICATIONS, IUCN_CATEGORIES } from "../../lib/conservation";
-import { GROWTH_HABITS } from "../../lib/growthHabit";
+import { GROWTH_HABITS, habitsOf, habitText, type GrowthHabit } from "../../lib/growthHabit";
 import StatusSelect from "../Flora/StatusSelect";
 import Dropdown from "../Flora/Dropdown";
 import type { Plant } from "../../types/plant";
@@ -71,6 +71,13 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
 
   const set = <K extends keyof PlantFormData>(key: K, value: PlantFormData[K]) =>
     setForm((current) => ({ ...current, [key]: value }));
+
+  const toggleHabit = (habit: GrowthHabit) =>
+    setForm((current) => {
+      const chosen = habitsOf(current.growthHabit);
+      const next = chosen.includes(habit) ? chosen.filter((h) => h !== habit) : [...chosen, habit];
+      return { ...current, growthHabit: habitText(habitsOf(next.join(","))) };
+    });
 
   const chooseFile = (file: File | undefined) => {
     if (!file) return;
@@ -257,13 +264,21 @@ export default function PlantModal({ plant, plants, genera, onSaved, onError, on
 
               <div className={styles.field}>
                 Growth habit
-                <Dropdown
-                  ariaLabel="Growth habit"
-                  options={[{ value: "", label: "Not recorded" }, ...GROWTH_HABITS.map((h) => ({ value: h as string, label: h }))]}
-                  value={form.growthHabit}
-                  onChange={(habit) => set("growthHabit", habit)}
-                />
+                <div className={styles.pills} role="group" aria-label="Growth habit">
+                  {GROWTH_HABITS.map((habit) => (
+                    <button
+                      key={habit}
+                      type="button"
+                      className={styles.pill}
+                      aria-pressed={habitsOf(form.growthHabit).includes(habit)}
+                      onClick={() => toggleHabit(habit)}
+                    >
+                      {habit}
+                    </button>
+                  ))}
+                </div>
               </div>
+              <span className={styles.helper}>Pick all that apply.</span>
             </div>
           </>
         )}
