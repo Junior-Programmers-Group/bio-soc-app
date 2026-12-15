@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import type { Plant } from "../../../types/plant";
 import { plantStatus } from "../../../lib/status";
 import { describedBy } from "../../../lib/format";
+import { originGroup, originLabel } from "../../../lib/origin";
 import PlantPhoto from "../../Flora/PlantPhoto";
 import styles from "./PlantGrid.module.css";
 
@@ -9,6 +10,13 @@ const plantPath = (plant: Plant) => `/discover/plants/${plant.id}`;
 
 /** Photo for lists and cards: the small thumbnail when there is one. */
 const photoOf = (plant: Plant) => plant.thumbnail || plant.image;
+
+/** Text colour for each origin group. */
+const originClass = { Native: styles.originNative, Endemic: styles.originEndemic, Introduced: styles.originIntroduced, "": "" };
+
+/** "Willd. (1802)", as written after a scientific name; "" when neither is recorded. */
+const authorityOf = (plant: Plant) =>
+  [plant.botanicalAbbreviation?.trim() || plant.author?.trim(), plant.year && `(${plant.year})`].filter(Boolean).join(" ");
 
 interface GridProps {
   plants: Plant[];
@@ -22,6 +30,8 @@ export function PlantCards({ plants, columns }: GridProps) {
     <div className={`${styles.grid} ${columns === 3 ? styles.threeCols : styles.fourCols}`}>
       {plants.map((plant) => {
         const status = plantStatus(plant);
+        const authority = authorityOf(plant);
+        const origin = originLabel(plant.origin);
         return (
           <Link key={plant.id} to={plantPath(plant)} className={styles.card}>
             <div className={styles.photo}>
@@ -29,8 +39,11 @@ export function PlantCards({ plants, columns }: GridProps) {
             </div>
             <div className={styles.cardBody}>
               <h3 className={styles.cardName}>{plant.commonName}</h3>
-              <span className={styles.sci}>{plant.scientificName}</span>
-              {describedBy(plant) && <span className={styles.described}>{describedBy(plant)}</span>}
+              <span className={styles.cardSci}>
+                <i>{plant.scientificName}</i>
+                {authority && ` ${authority}`}
+              </span>
+              {origin && <span className={`${styles.origin} ${originClass[originGroup(plant.origin)]}`}>{origin}</span>}
               <div className={`${styles.cardFoot} ${status.className}`}>
                 <span>{plant.family}</span>
                 <span className={styles.sep}></span>

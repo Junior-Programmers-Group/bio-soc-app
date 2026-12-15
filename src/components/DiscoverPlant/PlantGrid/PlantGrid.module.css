@@ -42,6 +42,7 @@
 }
 
 .cardBody {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -55,11 +56,31 @@
   line-height: 1.2;
 }
 
-.sci {
+.cardSci {
   font-family: var(--font-serif);
-  font-style: italic;
   font-size: 15px;
   color: var(--muted);
+}
+
+.origin {
+  font-size: 13px;
+}
+
+.originNative {
+  color: var(--native-text);
+}
+
+.originEndemic {
+  color: var(--endemic-text);
+}
+
+.originIntroduced {
+  color: var(--introduced-text);
+}
+
+/* the gap above the footer's rule */
+.cardBody > :nth-last-child(2) {
+  margin-bottom: 14px;
 }
 
 .described {
@@ -74,8 +95,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 10px;
-  padding-top: 12px;
+  /* pinned to the bottom, so footers line up across a row */
+  margin-top: auto;
+  padding-top: 14px;
   border-top: 1px solid var(--placeholder);
   font-size: 13px;
   color: var(--muted);

@@ -32,6 +32,9 @@
   --primary-tint: #e8efeb;
   --primary-tint-2: #f1f6f3;
   --primary-tint-line: #c9d8cf;
+  --native-text: #1f7f28;
+  --endemic-text: #0f6e6e;
+  --introduced-text: #8b2f6b;
 
   /* accent (clay) */
   --clay: #b8572f;
