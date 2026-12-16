@@ -288,14 +288,28 @@
   color: var(--muted);
 }
 
+.mobileSciLine {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.mobileFoot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
 .mobileStatus {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
   color: var(--s-fg);
   font-weight: 500;
-  margin-top: 4px;
 }
 
 .mobileChevron {

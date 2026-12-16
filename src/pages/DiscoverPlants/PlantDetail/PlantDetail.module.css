@@ -444,3 +444,15 @@
   color: var(--ink-2);
   text-wrap: pretty;
 }
+
+.originNative {
+  color: var(--native-text);
+}
+
+.originEndemic {
+  color: var(--endemic-text);
+}
+
+.originIntroduced {
+  color: var(--introduced-text);
+}

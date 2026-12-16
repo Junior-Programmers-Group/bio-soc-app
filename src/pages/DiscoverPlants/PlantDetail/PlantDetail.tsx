@@ -7,7 +7,7 @@ import type { SectionPhoto } from "../../../types/records";
 import { fetchPlantById } from "../../../services/plantService";
 import { errorMessage } from "../../../services/errors";
 import ConservationBlocks from "./ConservationBlocks";
-import { originLabel } from "../../../lib/origin";
+import { originGroup, originLabel } from "../../../lib/origin";
 import { habitsOf, habitText } from "../../../lib/growthHabit";
 import { describedBy } from "../../../lib/format";
 import { useIsMobile } from "../../../hooks/useMediaQuery";
@@ -164,13 +164,14 @@ export default function PlantDetail() {
     sources: plant.sources?.[section.title.toLowerCase() as SourceKey],
   }));
 
-  const facts: Array<{ k: string; v: string; italic?: boolean }> = [
+  const originTone = { Native: styles.originNative, Endemic: styles.originEndemic, Introduced: styles.originIntroduced, "": "" };
+  const facts: Array<{ k: string; v: string; italic?: boolean; tone?: string }> = [
     { k: "Order", v: plant.order || "-" },
     { k: "Family", v: plant.family || "-" },
     { k: "Genus", v: plant.genus || "-", italic: true },
     { k: "Described", v: described || "-" },
     { k: "Growth habit", v: habitText(habitsOf(plant.growthHabit)) || "-" },
-    { k: "Origin", v: originLabel(plant.origin) || "-" },
+    { k: "Origin", v: originLabel(plant.origin) || "-", tone: originTone[originGroup(plant.origin)] },
   ];
 
   const ladder: Array<{ rank: string; name: string; italic?: boolean }> = [
@@ -237,7 +238,7 @@ export default function PlantDetail() {
             {facts.map((fact, i) => (
               <div key={fact.k} className={styles.mobileFact} style={i === 0 ? { borderTopColor: "transparent" } : undefined}>
                 <span className={styles.factKey}>{fact.k}</span>
-                <span className={`${styles.mobileFactValue} ${fact.italic ? styles.italic : ""}`}>{fact.v}</span>
+                <span className={`${styles.mobileFactValue} ${fact.italic ? styles.italic : ""} ${fact.tone ?? ""}`}>{fact.v}</span>
               </div>
             ))}
           </div>
@@ -269,6 +270,18 @@ export default function PlantDetail() {
                 </div>
               );
             })}
+          </div>
+
+          <div className={styles.classification}>
+            <h2>Classification</h2>
+            <div className={styles.ladder}>
+              {ladder.map((rung) => (
+                <div key={rung.rank} className={styles.rung}>
+                  <span className={styles.rungRank}>{rung.rank}</span>
+                  <span className={`${styles.rungName} ${rung.italic ? styles.italic : ""}`}>{rung.name}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -310,7 +323,7 @@ export default function PlantDetail() {
             {facts.map((fact) => (
               <div key={fact.k} className={styles.fact}>
                 <span className={styles.factKey}>{fact.k}</span>
-                <span className={`${styles.factValue} ${fact.italic ? styles.italic : ""}`}>{fact.v}</span>
+                <span className={`${styles.factValue} ${fact.italic ? styles.italic : ""} ${fact.tone ?? ""}`}>{fact.v}</span>
               </div>
             ))}
           </div>

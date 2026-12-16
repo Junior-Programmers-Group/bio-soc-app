@@ -95,6 +95,8 @@ export function PlantCardsMobile({ plants }: { plants: Plant[] }) {
     <div className={styles.mobileList}>
       {plants.map((plant) => {
         const status = plantStatus(plant);
+        const authority = authorityOf(plant);
+        const origin = originLabel(plant.origin);
         return (
           <Link key={plant.id} to={plantPath(plant)} className={`${styles.mobileCard} ${status.className}`}>
             <div className={styles.mobileThumb}>
@@ -102,11 +104,18 @@ export function PlantCardsMobile({ plants }: { plants: Plant[] }) {
             </div>
             <div className={styles.mobileText}>
               <span className={styles.mobileName}>{plant.commonName}</span>
-              <span className={styles.mobileSci}>{plant.scientificName}</span>
-              {describedBy(plant) && <span className={styles.described}>{describedBy(plant)}</span>}
-              <span className={styles.mobileStatus}>
-                <span className={styles.dot6}></span>
-                {status.label}
+              <span className={styles.mobileSciLine}>
+                <i>{plant.scientificName}</i>
+                {authority && ` ${authority}`}
+              </span>
+              {origin && <span className={`${styles.origin} ${originClass[originGroup(plant.origin)]}`}>{origin}</span>}
+              <span className={styles.mobileFoot}>
+                <span>{plant.family}</span>
+                <span className={styles.sep}></span>
+                <span className={styles.mobileStatus}>
+                  <span className={styles.dot6}></span>
+                  {status.label}
+                </span>
               </span>
             </div>
             <i className={`bi bi-chevron-right ${styles.mobileChevron}`}></i>
